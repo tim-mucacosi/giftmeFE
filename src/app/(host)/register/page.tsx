@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { T, useTranslate } from '@tolgee/react'
 import { Button } from '@/components/shared/Button'
 import { Input } from '@/components/shared/Input'
+import { PasswordInput } from '@/components/shared/PasswordInput'
 import { useToast } from '@/components/shared/Toast'
 import { GoogleAuthButton } from '@/components/shared/GoogleAuthButton'
 import { registerSchema, type RegisterSchema } from '@/lib/validations/authSchema'
@@ -21,7 +22,6 @@ export default function RegisterPage() {
   const searchParams = useSearchParams()
   const next = safeReturnTo(searchParams.get(RETURN_TO_PARAM))
   const toast = useToast()
-  const [showPassword, setShowPassword] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   // Set once the account exists and is awaiting email verification.
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
@@ -203,44 +203,16 @@ export default function RegisterPage() {
             {...register('email')}
           />
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="register-password" className="text-sm font-semibold text-dark">
-              {t('auth.register.passwordLabel')}
-            </label>
-            <div className="relative">
-              <input
-                id="register-password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder={t('auth.register.passwordPlaceholder')}
-                autoComplete="new-password"
-                aria-invalid={!!errors.password}
-                aria-describedby="register-password-hint"
-                className={`h-12 min-h-[48px] w-full rounded-xl border-2 bg-white px-4 pr-14 text-base text-dark transition-colors duration-200 placeholder:text-gray focus:border-coral focus:outline-none ${
-                  errors.password ? 'border-coral' : 'border-gray-light'
-                }`}
-                {...register('password')}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((s) => !s)}
-                aria-label={
-                  showPassword
-                    ? t('auth.register.hidePassword')
-                    : t('auth.register.showPassword')
-                }
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-3 py-1 text-xs font-semibold text-dark-light hover:text-coral"
-              >
-                {showPassword ? '🙈' : '👁'}
-              </button>
-            </div>
-            {errors.password?.message ? (
-              <p className="text-xs font-medium text-coral">{t(errors.password.message)}</p>
-            ) : (
-              <p id="register-password-hint" className="text-xs text-dark-light">
-                {t('auth.register.passwordHint')}
-              </p>
-            )}
-          </div>
+          <PasswordInput
+            id="register-password"
+            label={t('auth.register.passwordLabel')}
+            placeholder={t('auth.register.passwordPlaceholder')}
+            autoComplete="new-password"
+            aria-invalid={!!errors.password}
+            hint={t('auth.register.passwordHint')}
+            error={errors.password?.message ? t(errors.password.message) : undefined}
+            {...register('password')}
+          />
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="accept-terms" className="flex cursor-pointer items-start gap-2.5">

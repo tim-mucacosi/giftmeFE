@@ -460,8 +460,30 @@ export function getInvitationDownloadUrl(slug: string): string {
   return `${API_URL}/events/public/${encodeURIComponent(slug)}/invitation`
 }
 
-export function getInvitationPreviewUrl(slug: string): string {
-  return `${getInvitationDownloadUrl(slug)}?preview=1`
+/** Signed download link for a guest, or throws when the invitation is unavailable. */
+export async function resolveInvitationDownload(slug: string): Promise<string> {
+  const response = await apiFetch(
+    `/events/public/${encodeURIComponent(slug)}/invitation?format=json`,
+    { headers: { Accept: 'application/json' } },
+  )
+  const body = await readJson(response)
+  if (!response.ok) throwApiError(response, body)
+  const url = (body as { data?: { url?: unknown } } | null)?.data?.url
+  if (typeof url !== 'string') throw new EventApiError('Invitation is unavailable', response.status)
+  return url
+}
+
+/** Owner only preview of a stored invitation, null when there is none. */
+export async function getInvitationPreview(eventId: string, token: string): Promise<string | null> {
+  if (USE_MOCKS) return null
+  const response = await apiFetch(`/events/${encodeURIComponent(eventId)}/invitation`, {
+    headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+  })
+  if (response.status === 404) return null
+  const body = await readJson(response)
+  if (!response.ok) throwApiError(response, body)
+  const url = (body as { data?: { previewUrl?: unknown } } | null)?.data?.previewUrl
+  return typeof url === 'string' ? url : null
 }
 
 /** Upload or replace an event's invitation card. Owner only. */

@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslate } from '@tolgee/react'
 import { Button } from '@/components/shared/Button'
+import { PasswordInput } from '@/components/shared/PasswordInput'
 import { useToast } from '@/components/shared/Toast'
 import {
   changePasswordSchema,
@@ -59,7 +60,6 @@ export default function ChangePasswordPage() {
   const toast = useToast()
   const { user } = useCurrentUser()
   const [formError, setFormError] = useState<string | null>(null)
-  const [visibleField, setVisibleField] = useState<FieldName | null>(null)
 
   // OAuth-only accounts (Google/Facebook) have no local password; the change-password
   // flow doesn't apply. Show a clear explainer instead of a form that can't succeed.
@@ -178,50 +178,17 @@ export default function ChangePasswordPage() {
         >
           {FIELDS.map((field) => {
             const errorMsg = errors[field.name]?.message
-            const isVisible = visibleField === field.name
             return (
-              <div key={field.name} className="flex flex-col gap-1.5">
-                <label
-                  htmlFor={`pw-${field.name}`}
-                  className="text-sm font-semibold text-dark"
-                >
-                  {t(field.labelKey)}
-                </label>
-                <div className="relative">
-                  <input
-                    id={`pw-${field.name}`}
-                    type={isVisible ? 'text' : 'password'}
-                    placeholder={t(field.placeholderKey)}
-                    autoComplete={field.autoComplete}
-                    aria-invalid={!!errorMsg}
-                    className={`h-12 min-h-[48px] w-full rounded-xl border-2 bg-white px-4 pr-14 text-base text-dark transition-colors duration-200 placeholder:text-gray focus:border-coral focus:outline-none ${
-                      errorMsg ? 'border-coral' : 'border-gray-light'
-                    }`}
-                    {...register(field.name)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setVisibleField((current) =>
-                        current === field.name ? null : field.name,
-                      )
-                    }
-                    aria-label={
-                      isVisible
-                        ? t('auth.register.hidePassword')
-                        : t('auth.register.showPassword')
-                    }
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-3 py-1 text-xs font-semibold text-dark-light hover:text-coral"
-                  >
-                    {isVisible ? '🙈' : '👁'}
-                  </button>
-                </div>
-                {errorMsg ? (
-                  <p className="text-xs font-medium text-coral">
-                    {t(errorMsg)}
-                  </p>
-                ) : null}
-              </div>
+              <PasswordInput
+                key={field.name}
+                id={`pw-${field.name}`}
+                label={t(field.labelKey)}
+                placeholder={t(field.placeholderKey)}
+                autoComplete={field.autoComplete}
+                aria-invalid={!!errorMsg}
+                error={errorMsg ? t(errorMsg) : undefined}
+                {...register(field.name)}
+              />
             )
           })}
 

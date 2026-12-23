@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { useTranslate } from '@tolgee/react'
+import { useTolgee, useTranslate } from '@tolgee/react'
 import { Button } from '@/components/shared/Button'
-import { formatDate } from '@/lib/utils/formatDate'
+import { formatEventDate } from '@/lib/utils/formatDate'
 import { cn } from '@/lib/utils/cn'
 import type { EventDetailsData } from './EventDetailsStep'
 import type { Gift, GiftCategory } from '@/types/gift'
@@ -31,6 +31,7 @@ interface Props {
 
 export function ReviewStep({ details, gifts, isEditing, onEdit, onBack, onPublish }: Props) {
   const { t } = useTranslate()
+  const lang = useTolgee(['language']).getLanguage()
   const [publishing, setPublishing] = useState(false)
 
   const publish = async () => {
@@ -62,7 +63,7 @@ export function ReviewStep({ details, gifts, isEditing, onEdit, onBack, onPublis
           <img
             src={details.backgroundImageUrl}
             alt=""
-            className="h-40 w-full object-cover sm:h-48"
+            className="aspect-[1200/630] w-full object-cover"
           />
         ) : null}
         <div className="p-5">
@@ -81,11 +82,11 @@ export function ReviewStep({ details, gifts, isEditing, onEdit, onBack, onPublis
           <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             <Row label={t('host.create.step1.typeLabel')} value={t(`eventTypes.${details.type}`)} />
             <Row label={t('host.create.step1.nameLabel')} value={details.name || '—'} />
-            <Row label={t('host.create.step1.dateLabel')} value={details.date ? formatDate(details.date) : '—'} />
+            <Row label={t('host.create.step1.dateLabel')} value={formatEventDate(details.date, lang) ?? '—'} />
             <Row
               label={t('host.create.step1.invitationLabel', 'Pozivnica (opciono)')}
               value={
-                details.invitationPreviewUrl
+                details.hasInvitation
                   ? t('host.create.step3.invitationAdded', 'Dodata')
                   : '—'
               }

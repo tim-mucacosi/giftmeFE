@@ -43,6 +43,9 @@ export function ImageCropModal({ imageSrc, onCancel, onApply }: Props) {
   return (
     <Modal open onClose={onCancel} title={t('host.create.step1.cropTitle')}>
       <div className="flex flex-col gap-4">
+        <p className="text-sm text-dark-light">
+          {t('host.create.step1.cropHint', 'Pomeri i uvećaj sliku. Deo u okviru je tačno ono što će gosti videti na vrhu stranice.')}
+        </p>
         <div className="relative h-72 w-full overflow-hidden rounded-xl bg-dark sm:h-96">
           <Cropper
             image={imageSrc}

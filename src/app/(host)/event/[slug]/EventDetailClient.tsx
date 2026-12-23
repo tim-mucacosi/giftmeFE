@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { useTranslate } from '@tolgee/react'
+import { useTolgee, useTranslate } from '@tolgee/react'
 import { Button } from '@/components/shared/Button'
 import { useToast } from '@/components/shared/Toast'
 import { useCurrentUser } from '@/lib/auth/useCurrentUser'
@@ -17,9 +17,10 @@ import { getEventEmoji } from '@/lib/utils/eventEmoji'
 import { FALLBACK_COVER_IMAGE_URL } from '@/lib/utils/imageUpload'
 import { copyToClipboard, getEventUrl, shareOrCopy } from '@/lib/utils/appUrl'
 import { isPastDate } from '@/lib/validations/eventSchema'
-import { formatDateShort } from '@/lib/utils/formatDate'
+import { formatDateShort, formatEventDate } from '@/lib/utils/formatDate'
 import { trackEvent } from '@/lib/analytics/track'
 import { cn } from '@/lib/utils/cn'
+import { reservationStatus } from '@/lib/utils/giftAvailability'
 
 interface Props {
   slug: string
@@ -30,6 +31,7 @@ interface Props {
 // (`/edit?eventId=...`).
 export function EventDetailClient({ slug }: Props) {
   const { t } = useTranslate()
+  const lang = useTolgee(['language']).getLanguage()
   const toast = useToast()
   const { user, ready } = useCurrentUser()
 
@@ -167,7 +169,7 @@ export function EventDetailClient({ slug }: Props) {
         <img
           src={event.backgroundImageUrl || FALLBACK_COVER_IMAGE_URL}
           alt=""
-          className="h-40 w-full object-cover sm:h-52"
+          className="aspect-[1200/630] w-full object-cover"
         />
         <div className="flex flex-col gap-5 p-6 sm:p-8">
           <div className="flex items-start gap-4">
@@ -175,20 +177,20 @@ export function EventDetailClient({ slug }: Props) {
               {getEventEmoji(event.type, event.gender)}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-dark-light">
+              <p className="text-xs font-semibold uppercase tracking-wide text-dark-light">
                 {t('host.event.viewTitle', 'Event details')}
               </p>
               <h1 className="mt-1 break-words text-2xl font-extrabold tracking-tight text-dark sm:text-3xl">
                 {event.name}
               </h1>
-              <p className="mt-1 text-sm text-dark-light">
-                {formatDateShort(event.date)} · {t(`eventTypes.${event.type}`)}
+              <p className="mt-1 text-base text-dark-light">
+                {formatEventDate(event.date, lang) ?? '—'} · {t(`eventTypes.${event.type}`)}
               </p>
             </div>
             {isHost && !isPast ? (
               <Link
                 href={`/edit?eventId=${event.id}`}
-                className="shrink-0 rounded-full border-2 border-gray-light bg-white px-3 py-1.5 text-xs font-semibold text-dark transition-colors hover:border-coral hover:text-coral"
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full border-2 border-gray-light bg-white px-4 py-1.5 text-sm font-semibold text-dark transition-colors hover:border-coral hover:text-coral"
               >
                 ✏️ {t('host.event.editAction')}
               </Link>
@@ -208,10 +210,11 @@ export function EventDetailClient({ slug }: Props) {
                 <Button variant="outline" size="md" onClick={copyLink} fullWidth className="sm:w-auto">
                   📋 {t('host.dashboard.actions.copyLink')}
                 </Button>
+                {/* `from` adds a back link on the guest page. */}
                 <Button
                   variant="outline"
                   size="md"
-                  href={`/event/${shareSlug}`}
+                  href={`/event/${shareSlug}?from=${event.id}`}
                   fullWidth
                   className="sm:w-auto"
                 >
@@ -297,74 +300,41 @@ function HostGiftStatus({ event }: { event: EventDetail }) {
       </h2>
 
       {/* Summary tiles */}
-      <dl className="mt-4 grid grid-cols-2 gap-2 text-center">
-        <div className="rounded-2xl bg-coral/10 px-2 py-3">
-          <dt className="text-[11px] font-semibold uppercase tracking-wide text-dark-light">
-            {t('host.event.status.reserved')}
-          </dt>
-          <dd className="mt-0.5 text-xl font-extrabold text-coral">
-            {totalReserved}/{totalDesired}
-          </dd>
-        </div>
-        <div className="rounded-2xl bg-gray-light/40 px-2 py-3">
-          <dt className="text-[11px] font-semibold uppercase tracking-wide text-dark-light">
-            {t('host.event.status.guests')}
-          </dt>
-          <dd className="mt-0.5 text-xl font-extrabold text-dark">
-            {reservations.length}
+      <dl className={cn('mt-4 grid gap-2', totalDesired > 0 && 'sm:grid-cols-2')}>
+        {totalDesired > 0 ? (
+          <div className="rounded-2xl bg-coral/10 px-4 py-3">
+            <dt className="text-sm font-semibold text-dark">{t('host.event.status.reserved')}</dt>
+            <dd className="mt-1">
+              <span className="text-2xl font-extrabold text-dark">
+                {t('host.event.status.ofTotal', {
+                  reserved: totalReserved,
+                  total: totalDesired,
+                  defaultValue: '{reserved} od {total}',
+                })}
+              </span>
+              <span className="mt-0.5 block text-sm text-dark-light">
+                {t('host.event.status.reservedCaption', 'komada, kod poklona sa zadatom količinom')}
+              </span>
+            </dd>
+          </div>
+        ) : null}
+        <div className="rounded-2xl bg-gray-light/40 px-4 py-3">
+          <dt className="text-sm font-semibold text-dark">{t('host.event.status.guests')}</dt>
+          <dd className="mt-1">
+            <span className="text-2xl font-extrabold text-dark">{reservations.length}</span>
+            <span className="mt-0.5 block text-sm text-dark-light">
+              {t('host.event.status.guestsCaption', 'ukupno, za sve poklone')}
+            </span>
           </dd>
         </div>
       </dl>
 
-      {/* Per-gift progress */}
+      {/* Per-gift status */}
       {items.length > 0 ? (
         <ul className="mt-4 flex flex-col gap-2.5">
-          {items.map((gift) => {
-            const soldOut = !gift.unlimited && gift.reservedQuantity >= gift.quantity
-            return (
-              <li key={gift.id || gift.name} className="rounded-xl bg-bg px-3 py-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 flex-1 break-words text-sm font-semibold text-dark">
-                    {gift.name}
-                  </span>
-                  <span
-                    className={cn(
-                      'shrink-0 rounded-full px-2 py-0.5 text-xs font-bold',
-                      gift.unlimited
-                        ? 'bg-gold/20 text-gold-dark'
-                        : soldOut
-                          ? 'bg-success/15 text-dark'
-                          : 'bg-coral/10 text-coral',
-                    )}
-                  >
-                    {gift.unlimited
-                      ? `${gift.reservedQuantity} · ${t('host.event.status.unlimited')}`
-                      : `${gift.reservedQuantity}/${gift.quantity}${soldOut ? ' ✓' : ''}`}
-                  </span>
-                </div>
-                {!gift.unlimited ? (
-                  <div
-                    className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-light/60"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={gift.quantity}
-                    aria-valuenow={gift.reservedQuantity}
-                    aria-label={`${gift.name}: ${gift.reservedQuantity}/${gift.quantity}`}
-                  >
-                    <div
-                      className={cn(
-                        'h-full rounded-full transition-all',
-                        soldOut ? 'bg-success' : 'bg-gradient-to-r from-coral to-gold',
-                      )}
-                      style={{
-                        width: `${Math.min(100, (gift.reservedQuantity / gift.quantity) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                ) : null}
-              </li>
-            )
-          })}
+          {items.map((gift) => (
+            <GiftStatusRow key={gift.id || gift.name} gift={gift} />
+          ))}
         </ul>
       ) : null}
 
@@ -413,6 +383,78 @@ function HostGiftStatus({ event }: { event: EventDetail }) {
         </>
       )}
     </section>
+  )
+}
+
+function GiftStatusRow({ gift }: { gift: DetailGift }) {
+  const { t } = useTranslate()
+  const status = reservationStatus(gift)
+
+  if (status.kind === 'unlimited') {
+    return (
+      <li className="rounded-xl bg-bg px-3 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="min-w-0 flex-1 break-words text-base font-semibold text-dark">{gift.name}</span>
+          <span className="shrink-0 rounded-full border border-gold/70 bg-gold/20 px-2.5 py-0.5 text-sm font-semibold text-dark">
+            ∞ {t('host.event.status.unlimitedBadge', 'Bez ograničenja')}
+          </span>
+        </div>
+        <p className="mt-1 text-sm text-dark-light">
+          {status.count > 0
+            ? t('host.event.status.unlimitedCount', {
+                count: status.count,
+                defaultValue: 'Rezervisano {count, plural, one {# put} few {# puta} other {# puta}}',
+              })
+            : t('host.event.status.unlimitedNone', 'Još niko nije rezervisao')}
+        </p>
+      </li>
+    )
+  }
+
+  const full = status.state === 'full'
+  const label = full
+    ? t('host.event.status.limitedFull', { total: status.total, defaultValue: 'Sve rezervisano ({total} od {total})' })
+    : t('host.event.status.limitedLabel', {
+        reserved: status.reserved,
+        total: status.total,
+        defaultValue: 'Rezervisano: {reserved} od {total}',
+      })
+
+  return (
+    <li className="rounded-xl bg-bg px-3 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="min-w-0 flex-1 break-words text-base font-semibold text-dark">{gift.name}</span>
+        <span
+          className={cn(
+            'shrink-0 rounded-full border px-2.5 py-0.5 text-sm font-semibold',
+            full
+              ? 'border-success bg-success/25 text-dark'
+              : status.state === 'partial'
+                ? 'border-coral/40 bg-coral/10 text-coral-ink'
+                : 'border-gray-light bg-white text-dark-light',
+          )}
+        >
+          {full ? '✓ ' : ''}
+          {label}
+        </span>
+      </div>
+      <div
+        className="mt-2 h-2 overflow-hidden rounded-full bg-gray-light/70"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={status.total}
+        aria-valuenow={status.reserved}
+        aria-label={`${gift.name}: ${label}`}
+      >
+        <div
+          className={cn(
+            'h-full rounded-full transition-all',
+            full ? 'bg-success' : 'bg-gradient-to-r from-coral to-gold',
+          )}
+          style={{ width: `${(status.reserved / status.total) * 100}%` }}
+        />
+      </div>
+    </li>
   )
 }
 

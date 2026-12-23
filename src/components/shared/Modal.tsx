@@ -9,12 +9,14 @@ export interface ModalProps {
   open: boolean
   onClose: () => void
   title?: string
+  /** Shown under the title, e.g. context for the form below. */
+  subtitle?: ReactNode
   children: ReactNode
   className?: string
   hideClose?: boolean
 }
 
-export function Modal({ open, onClose, title, children, className, hideClose }: ModalProps) {
+export function Modal({ open, onClose, title, subtitle, children, className, hideClose }: ModalProps) {
   const contentRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -76,13 +78,16 @@ export function Modal({ open, onClose, title, children, className, hideClose }: 
         <div className={styles.handle} aria-hidden="true" />
         {title ? (
           <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-2">
-            <h2 className="text-xl font-extrabold tracking-tight text-dark">{title}</h2>
+            <div className="flex min-w-0 flex-col gap-2">
+              <h2 className="text-xl font-extrabold tracking-tight text-dark">{title}</h2>
+              {subtitle}
+            </div>
             {!hideClose && (
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="h-10 w-10 rounded-full text-dark-light hover:bg-gray-light"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl text-dark-light hover:bg-gray-light hover:text-dark"
               >
                 ✕
               </button>

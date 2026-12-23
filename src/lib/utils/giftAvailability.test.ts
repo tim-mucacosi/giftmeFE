@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isGiftAvailable, remainingLabel } from './giftAvailability'
+import { isGiftAvailable, remainingLabel, reservationStatus } from './giftAvailability'
 
 describe('isGiftAvailable', () => {
   it('is available while units remain', () => {
@@ -27,5 +27,24 @@ describe('remainingLabel', () => {
 
   it('is null for unlimited gifts', () => {
     expect(remainingLabel({ unlimited: true, quantity: 1, reservedQuantity: 9 })).toBeNull()
+  })
+})
+
+describe('reservationStatus', () => {
+  it('reports none, partial and full for limited gifts', () => {
+    expect(reservationStatus({ unlimited: false, quantity: 8, reservedQuantity: 0 })).toEqual({
+      kind: 'limited', reserved: 0, total: 8, state: 'none',
+    })
+    expect(reservationStatus({ unlimited: false, quantity: 8, reservedQuantity: 3 })).toEqual({
+      kind: 'limited', reserved: 3, total: 8, state: 'partial',
+    })
+    expect(reservationStatus({ unlimited: false, quantity: 2, reservedQuantity: 5 })).toEqual({
+      kind: 'limited', reserved: 2, total: 2, state: 'full',
+    })
+  })
+
+  it('reports a plain count for unlimited gifts', () => {
+    expect(reservationStatus({ unlimited: true, quantity: 1, reservedQuantity: 0 })).toEqual({ kind: 'unlimited', count: 0 })
+    expect(reservationStatus({ unlimited: true, quantity: 1, reservedQuantity: 2 })).toEqual({ kind: 'unlimited', count: 2 })
   })
 })

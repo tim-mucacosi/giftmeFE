@@ -13,7 +13,7 @@ import {
   uploadEventImage,
   uploadInvitationCard,
   deleteInvitationCard,
-  getInvitationPreviewUrl,
+  getInvitationPreview,
   EventApiError,
   getEventById,
 } from '@/lib/api/events'
@@ -107,9 +107,7 @@ export function EventWizard() {
               date: eventDate,
               message: event.message,
               backgroundImageUrl: event.backgroundImageUrl,
-              invitationPreviewUrl: event.hasInvitationCard
-                ? getInvitationPreviewUrl(event.slug)
-                : undefined,
+              hasInvitation: event.hasInvitationCard,
             },
             gifts: [
               ...event.gifts.want.map(toDraftGift('want')),
@@ -119,6 +117,19 @@ export function EventWizard() {
           })
           setInitialDate(eventDate)
           setHadInvitation(event.hasInvitationCard)
+          // A failed preview must not block the form.
+          if (event.hasInvitationCard && session?.accessToken) {
+            getInvitationPreview(eventId, session.accessToken)
+              .then((previewUrl) => {
+                if (!previewUrl) return
+                setDraft((d) =>
+                  d.details.hasInvitation && !d.invitationFile && !d.details.invitationPreviewUrl
+                    ? { ...d, details: { ...d.details, invitationPreviewUrl: previewUrl } }
+                    : d,
+                )
+              })
+              .catch(() => {})
+          }
         }
       } catch (err) {
         toast.error(t('common.errors.generic'))
@@ -141,7 +152,7 @@ export function EventWizard() {
   const setImageFile = (imageFile: File | undefined) =>
     setDraft((d) => ({ ...d, imageFile }))
 
-  // Removing clears the preview, so publish deletes the stored one.
+  // Removing clears hasInvitation, so publish deletes the stored one.
   const setInvitationFile = (invitationFile: File | undefined) =>
     setDraft((d) => {
       if (d.details.invitationPreviewUrl?.startsWith('blob:')) {
@@ -152,6 +163,7 @@ export function EventWizard() {
         invitationFile,
         details: {
           ...d.details,
+          hasInvitation: !!invitationFile,
           invitationPreviewUrl: invitationFile ? URL.createObjectURL(invitationFile) : undefined,
         },
       }
@@ -235,7 +247,7 @@ export function EventWizard() {
         try {
           if (draft.invitationFile) {
             await uploadInvitationCard(savedId, draft.invitationFile, session.accessToken)
-          } else if (hadInvitation && !draft.details.invitationPreviewUrl) {
+          } else if (hadInvitation && !draft.details.hasInvitation) {
             await deleteInvitationCard(savedId, session.accessToken)
           }
         } catch {

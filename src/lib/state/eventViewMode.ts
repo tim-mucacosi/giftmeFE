@@ -15,11 +15,19 @@ import { useEffect, useSyncExternalStore } from 'react'
  */
 export type EventViewMode = 'guest' | 'viewer' | 'editor' | null
 
-let current: EventViewMode = null
+interface EventViewState {
+  mode: EventViewMode
+  /** Where the navbar's back link points, when the page asks for one. */
+  backHref: string | null
+}
+
+const EMPTY: EventViewState = { mode: null, backHref: null }
+
+let current: EventViewState = EMPTY
 const listeners = new Set<() => void>()
 
-function setMode(next: EventViewMode) {
-  if (current === next) return
+function setState(next: EventViewState) {
+  if (current.mode === next.mode && current.backHref === next.backHref) return
   current = next
   listeners.forEach((l) => l())
 }
@@ -34,7 +42,16 @@ function subscribe(listener: () => void) {
 export function useEventViewMode(): EventViewMode {
   return useSyncExternalStore(
     subscribe,
-    () => current,
+    () => current.mode,
+    () => null,
+  )
+}
+
+/** Back link the current event page wants in the navbar, if any. */
+export function useEventBackHref(): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => current.backHref,
     () => null,
   )
 }
@@ -42,14 +59,15 @@ export function useEventViewMode(): EventViewMode {
 /**
  * Page-side helper: publish `mode` while the component is mounted, and clear
  * it on unmount. Pass `null` to opt out (e.g. before event data has loaded).
+ * `backHref` asks the navbar for a back link next to the logo.
  */
-export function usePublishEventViewMode(mode: EventViewMode) {
+export function usePublishEventViewMode(mode: EventViewMode, backHref: string | null = null) {
   useEffect(() => {
-    setMode(mode)
+    setState({ mode, backHref })
     return () => {
       // Only clear if we still own the value; otherwise a sibling page might
       // have already taken over (shouldn't happen in practice, but cheap).
-      if (current === mode) setMode(null)
+      if (current.mode === mode && current.backHref === backHref) setState(EMPTY)
     }
-  }, [mode])
+  }, [mode, backHref])
 }

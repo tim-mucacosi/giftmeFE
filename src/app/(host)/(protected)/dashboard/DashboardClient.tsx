@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useTranslate } from '@tolgee/react'
+import { useTolgee, useTranslate } from '@tolgee/react'
 import { useCurrentUser } from '@/lib/auth/useCurrentUser'
 import { loadSession } from '@/lib/auth/session'
 import { useToast } from '@/components/shared/Toast'
@@ -15,7 +15,7 @@ import { getEventEmoji } from '@/lib/utils/eventEmoji'
 import { getEventUrl, shareOrCopy, copyToClipboard } from '@/lib/utils/appUrl'
 import { trackEvent } from '@/lib/analytics/track'
 import { isPastDate } from '@/lib/validations/eventSchema'
-import { formatDateShort } from '@/lib/utils/formatDate'
+import { formatEventDate } from '@/lib/utils/formatDate'
 import { cn } from '@/lib/utils/cn'
 import type { Event, EventType } from '@/types/event'
 
@@ -424,6 +424,7 @@ function EventCard({
   onDelete: () => void
 }) {
   const { t } = useTranslate()
+  const lang = useTolgee(['language']).getLanguage()
   const toast = useToast()
   const eventDate = new Date(event.date)
   const isPast = isPastDate(event.date, TODAY)
@@ -507,7 +508,7 @@ function EventCard({
 
           {/* Meta row wraps naturally on narrow screens */}
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-dark-light">
-            <span>{formatDateShort(event.date)}</span>
+            <span>{formatEventDate(event.date, lang, { day: '2-digit', month: '2-digit', year: 'numeric' }) ?? '—'}</span>
             <span aria-hidden="true">·</span>
             <span className={isPast ? 'text-dark-light' : 'text-coral font-medium'}>
               {dateLabel}
@@ -558,8 +559,13 @@ function EventCard({
           squeezed next to it, especially at narrow widths. */}
       {desired > 0 ? (
         <div className="mt-3">
-          <p className="mb-1.5 text-xs font-semibold text-dark-light">
-            🎁 {t('host.event.progress.reserved')}: {reserved} / {desired}
+          <p className="mb-1.5 text-sm font-semibold text-dark-light">
+            🎁{' '}
+            {t('host.event.status.limitedLabel', {
+              reserved,
+              total: desired,
+              defaultValue: 'Rezervisano: {reserved} od {total}',
+            })}
           </p>
           <div
             className="h-1.5 w-full overflow-hidden rounded-full bg-gray-light/60"

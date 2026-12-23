@@ -2,16 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useTranslate } from '@tolgee/react'
+import { useSearchParams } from 'next/navigation'
+import { useTolgee, useTranslate } from '@tolgee/react'
 import { Button } from '@/components/shared/Button'
 import { GiftLinkPreview } from '@/components/shared/GiftLinkPreview'
 import { useToast } from '@/components/shared/Toast'
 import { useCurrentUser } from '@/lib/auth/useCurrentUser'
 import { loadSession } from '@/lib/auth/session'
+import { withReturnTo } from '@/lib/auth/returnTo'
 import {
   EventApiError,
   getEventById,
   getInvitationDownloadUrl,
+  resolveInvitationDownload,
   reserveGift,
   type EventDetail,
   type DetailGift,
@@ -24,6 +27,7 @@ import { copyToClipboard, getAppBaseUrl, shareOrCopy } from '@/lib/utils/appUrl'
 import { isPastDate } from '@/lib/validations/eventSchema'
 import { trackEvent } from '@/lib/analytics/track'
 import { cn } from '@/lib/utils/cn'
+import { formatEventDate } from '@/lib/utils/formatDate'
 import styles from './GuestEvent.module.css'
 
 type Section = 'want' | 'nice'
@@ -75,6 +79,7 @@ function writeReservations(slug: string, reservations: Reservations) {
 
 export function GuestEventClient({ slug }: Props) {
   const { t } = useTranslate()
+  const lang = useTolgee(['language']).getLanguage()
   const toast = useToast()
   const { user, ready } = useCurrentUser()
 
@@ -87,7 +92,17 @@ export function GuestEventClient({ slug }: Props) {
   const [pending, setPending] = useState<PendingChoice | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState<string | null>(null)
-  const [avoidOpen, setAvoidOpen] = useState(true)
+
+  // Set by the host overview's view button, shown only to signed-in users.
+  const fromEventId = useSearchParams().get('from')
+  const backHref =
+    user && fromEventId && /^[0-9a-f]{24}$/i.test(fromEventId)
+      ? `/event/${fromEventId}/overview`
+      : null
+
+  // Strips the navbar down to the logo, plus the back link when present.
+  usePublishEventViewMode('guest', backHref)
+
   const cardsRef = useRef<HTMLDivElement>(null)
   const observerRef = useRef<IntersectionObserver | null>(null)
 
@@ -220,6 +235,24 @@ export function GuestEventClient({ slug }: Props) {
     }
   }
 
+  const [downloadingInvitation, setDownloadingInvitation] = useState(false)
+
+  // Fetch the signed link first so errors show a toast.
+  const downloadInvitation = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    if (downloadingInvitation) return
+    setDownloadingInvitation(true)
+    try {
+      const url = await resolveInvitationDownload(slug)
+      trackEvent('invitation_downloaded')
+      window.location.assign(url)
+    } catch {
+      toast.error(t('host.guest.invitation.unavailable', 'Pozivnica trenutno nije dostupna. Pokušaj ponovo malo kasnije.'))
+    } finally {
+      setDownloadingInvitation(false)
+    }
+  }
+
   // Closing is manual: the share actions must not vanish mid-tap.
   const dismissSuccess = () => setSuccess(null)
 
@@ -304,7 +337,7 @@ export function GuestEventClient({ slug }: Props) {
             <p className="text-sm text-dark-light">{errorMessage}</p>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
               <Link
-                href="/login"
+                href={withReturnTo('/login', `/event/${slug}`)}
                 className="rounded-full bg-coral px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-coral-dark"
               >
                 {t('nav.login')}
@@ -353,6 +386,14 @@ export function GuestEventClient({ slug }: Props) {
     return renderExpiredCard()
   }
 
+  const coverUrl = event.backgroundImageUrl || FALLBACK_COVER_IMAGE_URL
+  const eventDateLabel = formatEventDate(event.date, lang, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+
   const wantAvailableCount = availableUnits(event.gifts.want)
   const niceAvailableCount = availableUnits(event.gifts.nice)
   const totalReserved = Object.values(reservations).reduce((sum, count) => sum + count, 0)
@@ -361,34 +402,46 @@ export function GuestEventClient({ slug }: Props) {
     <>
       <div className="bg-bg pb-32">
         {/* Hero */}
-        <section
-          className={cn(
-            'relative isolate flex min-h-[58vh] flex-col justify-end overflow-hidden px-6 pb-9 pt-8 text-center text-white sm:min-h-[44vh] sm:max-h-[500px]',
-            styles.shimmer,
-          )}
-        >
+        <section className="relative isolate w-full overflow-hidden">
+          {/* Same ratio as the crop */}
+          <div className={cn('relative aspect-[1200/630] w-full', styles.shimmer)}>
+            {/* Gradient base, only visible if the cover fails to load. */}
+            <div
+              className={styles.heroBg}
+              aria-hidden="true"
+              style={{ backgroundImage: `url(${coverUrl})` }}
+            />
+            {/* Scrim only matters where the text sits over the image. */}
+            <div className={cn('hidden md:block', styles.heroOverlay)} aria-hidden="true" />
+          </div>
+          {/* Text sits below the image on small screens. */}
           <div
-            className={styles.heroBg}
-            aria-hidden="true"
-            style={{ backgroundImage: `url(${event?.backgroundImageUrl || FALLBACK_COVER_IMAGE_URL})` }}
-          />
-          <div className={styles.heroOverlay} aria-hidden="true" />
-          <div className={cn('relative z-[2]', styles.heroContent)}>
+            className={cn(
+              'relative z-[2] px-6 pb-9 pt-6 text-center text-dark md:absolute md:inset-x-0 md:bottom-0 md:pt-8 md:text-white',
+              styles.heroContent,
+            )}
+          >
             <div className={cn('mb-3 text-5xl', styles.heroEmoji)}>
               {getEventEmoji(event.type, event.gender)}
             </div>
-            <h1 className="mb-1.5 text-[clamp(1.6rem,4vw,2.5rem)] font-extrabold leading-tight tracking-tight [text-shadow:0_2px_12px_rgba(0,0,0,0.3)]">
+            <h1 className="mb-1.5 text-[clamp(1.6rem,4vw,2.5rem)] font-extrabold leading-tight tracking-tight md:[text-shadow:0_2px_12px_rgba(0,0,0,0.3)]">
               {event.name}
             </h1>
+            {eventDateLabel ? (
+              <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-bold text-dark shadow-card sm:text-base">
+                <span aria-hidden="true">📅</span>
+                <time dateTime={event.date.slice(0, 10)}>{eventDateLabel}</time>
+              </p>
+            ) : null}
             {event.hostName ? (
-              <p className="mb-5 text-sm font-medium tracking-wide opacity-85 sm:text-base">
+              <p className="mb-5 text-sm font-medium tracking-wide text-dark-light sm:text-base md:text-inherit md:opacity-85">
                 {t('host.event.hostedBy')} {event.hostName}
               </p>
             ) : (
               <div className="mb-5" />
             )}
-            <div className="mx-auto mb-5 h-0.5 w-12 rounded-full bg-white/40" />
-            <p className="mx-auto max-w-md text-sm italic leading-[1.65] opacity-90 [text-shadow:0_1px_8px_rgba(0,0,0,0.2)] sm:text-base">
+            <div className="mx-auto mb-5 h-0.5 w-12 rounded-full bg-gray-light md:bg-white/40" />
+            <p className="mx-auto max-w-md text-sm italic leading-[1.65] text-dark-light sm:text-base md:text-inherit md:opacity-90 md:[text-shadow:0_1px_8px_rgba(0,0,0,0.2)]">
               {t('host.guest.heroMessage')}
             </p>
           </div>
@@ -396,7 +449,7 @@ export function GuestEventClient({ slug }: Props) {
 
         {/* Welcome message */}
         <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8">
-          <div className="relative z-[3] -mt-8 rounded-[20px] border border-white/60 bg-white/90 p-6 shadow-card backdrop-blur-md sm:p-8">
+          <div className="relative z-[3] rounded-[20px] border border-white/60 bg-white/90 p-6 shadow-card backdrop-blur-md sm:p-8 md:-mt-8">
             <p className="text-base leading-relaxed text-dark sm:text-lg">
               {event.message || t('host.guest.welcome')}
             </p>
@@ -408,10 +461,15 @@ export function GuestEventClient({ slug }: Props) {
             <a
               href={getInvitationDownloadUrl(event.slug)}
               rel="noopener"
-              onClick={() => trackEvent('invitation_downloaded')}
-              className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-coral bg-white px-5 py-3 text-base font-semibold text-coral shadow-card transition-colors hover:bg-coral hover:text-white"
+              onClick={downloadInvitation}
+              aria-busy={downloadingInvitation}
+              className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-coral bg-white px-5 py-3 text-base font-semibold text-coral-ink shadow-card transition-colors hover:bg-coral hover:text-white aria-busy:opacity-70"
             >
-              <span aria-hidden="true">💌</span>
+              {downloadingInvitation ? (
+                <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              ) : (
+                <span aria-hidden="true">💌</span>
+              )}
               {t('host.guest.invitation.download', 'Preuzmi pozivnicu')}
             </a>
           </div>
@@ -481,9 +539,7 @@ export function GuestEventClient({ slug }: Props) {
                 <AvoidSection
                   items={event.gifts.avoid}
                   title={t('host.create.step2.categories.avoid')}
-                  subtitle={t('host.guest.sections.avoid.subtitle')}
-                  open={avoidOpen}
-                  onToggle={() => setAvoidOpen((o) => !o)}
+                  tagline={t('host.create.step2.categories.avoidTagline')}
                 />
               </>
             ) : null}
@@ -501,7 +557,7 @@ export function GuestEventClient({ slug }: Props) {
             <p className="text-sm font-semibold text-dark-light">
               {t('host.guest.footer.brand')}
             </p>
-            <p className="mt-1 text-gray">
+            <p className="mt-1 text-dark-light">
               {t('host.guest.footer.tagline')}
             </p>
           </div>
@@ -697,20 +753,20 @@ function SectionBlock({ icon, title, tagline, childCount, children, category }: 
         </h2>
         <span
           className={cn(
-            'rounded-full px-3 py-1 text-xs font-semibold border',
+            'ml-2 rounded-full border px-3 py-1 text-sm font-semibold',
             childCount === 0
-              ? 'bg-gray-light/20 border-gray-light/50 text-gray'
+              ? 'border-gray-light bg-white text-dark-light'
               : isWant
-                ? 'bg-success/15 border-success/40 text-dark'
+                ? 'border-success/60 bg-success/20 text-dark'
                 : isNice
-                  ? 'bg-gold/10 border-gold/40 text-gold-dark'
-                  : 'bg-gray-light/30 border-gray-light text-dark',
+                  ? 'border-gold/70 bg-gold/20 text-dark'
+                  : 'border-gray-light bg-gray-light/30 text-dark',
             styles.pill,
           )}
         >
           {childCount === 0 ? t('host.guest.count.allReserved') : `${childCount} ${t('host.guest.count.available')}`}
         </span>
-        <p className="mt-1 w-full text-xs italic text-dark-light">{tagline}</p>
+        <p className="mt-1 w-full text-sm italic text-dark-light">{tagline}</p>
       </header>
       {hasChildren ? (
         <div className={cn('grid grid-cols-1 gap-3', cardCount > 1 && 'lg:grid-cols-2')}>{children}</div>
@@ -757,16 +813,16 @@ function GiftCard({ gift, isReserved, pickedByMe, reservedLabel, badge, tone, on
     return (
       <div
         className={cn(
-          'flex min-h-[100px] flex-col justify-between rounded-2xl border-2 border-red-soft/60 bg-red-soft/15 p-4 text-dark sm:p-5',
+          'flex min-h-[100px] min-w-0 flex-col justify-between rounded-2xl border-2 border-red-soft/60 bg-red-soft/15 p-4 text-dark sm:p-5',
           styles.giftCard,
         )}
       >
         <div className="flex items-center gap-2 text-base font-bold text-dark-light line-through">
           <span aria-hidden="true">✅</span>
-          <span className="break-words">{gift.name}</span>
+          <span className="min-w-0 break-words">{gift.name}</span>
         </div>
         <div className="mt-1">
-          <p className="text-xs font-medium text-gray">
+          <p className="text-sm font-medium text-dark-light">
             {reservedLabel}
             {pickedByMe ? ` · ${t('host.guest.giftCard.pickedByYou')}` : ''}
           </p>
@@ -783,16 +839,16 @@ function GiftCard({ gift, isReserved, pickedByMe, reservedLabel, badge, tone, on
     // Frame is a div so the link can sit next to the button, not inside it.
     <div
       className={cn(
-        'group relative flex min-h-[100px] flex-col rounded-2xl border-2 p-4 transition-all hover:shadow-lg focus-within:ring-2 sm:p-5',
+        'group relative flex min-h-[100px] min-w-0 flex-col rounded-2xl border-2 p-4 transition-all hover:shadow-lg focus-within:ring-2 sm:p-5',
         palette.frame,
         styles.giftCard,
       )}
     >
       <button
         onClick={onChoose}
-        className="flex flex-1 flex-col justify-between text-left focus-visible:outline-none"
+        className="flex w-full min-w-0 flex-1 flex-col justify-between text-left focus-visible:outline-none"
       >
-        <div>
+        <div className="w-full min-w-0">
           <span
             className={cn(
               'mb-2 inline-flex rounded-full px-2 py-0.5 text-xs font-bold',
@@ -806,10 +862,10 @@ function GiftCard({ gift, isReserved, pickedByMe, reservedLabel, badge, tone, on
             {gift.name}
           </span>
           {gift.description && (
-            <p className="text-xs text-dark-light">{gift.description}</p>
+            <p className="break-words text-sm text-dark-light">{gift.description}</p>
           )}
           {!isUnlimited && gift.quantity > 1 && (
-            <p className="mt-1 text-xs font-medium text-dark-light">
+            <p className="mt-1 text-sm font-semibold text-dark-light">
               {t('host.guest.giftCard.remaining')}: {remaining}/{gift.quantity}
             </p>
           )}
@@ -835,10 +891,12 @@ function GiftCard({ gift, isReserved, pickedByMe, reservedLabel, badge, tone, on
 
 function SectionSeparator({ label }: { label: string }) {
   return (
-    <div className="my-2 flex items-center gap-3 px-1">
-      <div className="h-px flex-1 border-t border-dashed border-gray-light" />
-      <span className="whitespace-nowrap text-[11px] text-gray">{label}</span>
-      <div className="h-px flex-1 border-t border-dashed border-gray-light" />
+    <div className="my-2 flex items-center gap-3 px-1" role="separator" aria-label={label}>
+      <div className="h-px flex-1 border-t-2 border-dashed border-gray" />
+      <span className="whitespace-nowrap rounded-full border border-gray-light bg-white px-4 py-1.5 text-sm font-semibold text-dark-light shadow-sm">
+        {label}
+      </span>
+      <div className="h-px flex-1 border-t-2 border-dashed border-gray" />
     </div>
   )
 }
@@ -846,61 +904,52 @@ function SectionSeparator({ label }: { label: string }) {
 interface AvoidSectionProps {
   items: DetailGift[]
   title: string
-  subtitle: string
-  open: boolean
-  onToggle: () => void
+  tagline: string
 }
 
-function AvoidSection({ items, title, subtitle, open, onToggle }: AvoidSectionProps) {
+// Like SectionBlock, but items cannot be reserved.
+function AvoidSection({ items, title, tagline }: AvoidSectionProps) {
+  const { t } = useTranslate()
   return (
-    <section className="rounded-3xl bg-gradient-to-br from-red-soft/25 to-red-soft/10 p-1 shadow-card ring-1 ring-red-soft/50">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="flex w-full items-center justify-between rounded-[18px] bg-white px-4 py-4 transition-colors hover:bg-red-soft/5 sm:px-5"
-      >
-        <span className="min-w-0">
-          <span className="font-extrabold">{title}</span>{' '}
-          <span aria-hidden="true">⛔</span>{' '}
-          <span className="text-sm font-medium text-dark/75">
-            {subtitle}
-          </span>
-        </span>
-        <span
-          className={cn(
-            'ml-2 shrink-0 text-xl transition-transform duration-300',
-            open && 'rotate-180',
-          )}
-        >
-          ▼
-        </span>
-      </button>
-      <div
+    <section
+      className={cn(
+        'rounded-3xl border-2 border-red-soft/70 bg-gradient-to-br from-red-soft/15 to-red-soft/5 p-4 shadow-card sm:p-5',
+        styles.frame,
+      )}
+    >
+      <header
         className={cn(
-          'overflow-hidden transition-all duration-300',
-          // Cap has to clear the tallest realistic list, or it clips.
-          open ? 'max-h-[2000px]' : 'max-h-0',
+          'mb-4 flex flex-wrap items-center gap-y-2 rounded-2xl bg-gradient-to-r from-red-soft/30 to-red-soft/5 px-4 py-3 -mx-4 -mt-4 sm:-mx-5 sm:-mt-5',
+          styles.accent,
         )}
       >
-        <div className="flex flex-col gap-2 p-3">
-          {items.map((gift, idx) => (
-            <div
-              key={idx}
-              className="flex items-start gap-3 rounded-xl bg-white/50 px-3 py-2"
-            >
-              <span className="mt-0.5 shrink-0 text-xl" aria-hidden="true">
-                ⛔
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="break-words text-sm font-semibold text-dark">{gift.name}</p>
-                {gift.description && (
-                  <p className="break-words text-xs text-dark-light">{gift.description}</p>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+        <h2 className={cn('text-lg font-extrabold leading-tight tracking-tight text-dark', styles.frameTitle)}>
+          <span aria-hidden="true">⛔</span> {title}
+        </h2>
+        <span className="ml-2 rounded-full border border-red-soft bg-red-soft/25 px-3 py-1 text-sm font-semibold text-dark">
+          {t('host.guest.count.avoidItems', {
+            count: items.length,
+            defaultValue: '{count, plural, one {# stavka} few {# stavke} other {# stavki}}',
+          })}
+        </span>
+        <p className="mt-1 w-full text-sm italic text-dark-light">{tagline}</p>
+      </header>
+      <ul className={cn('grid grid-cols-1 gap-3', items.length > 1 && 'lg:grid-cols-2')}>
+        {items.map((gift, idx) => (
+          <li
+            key={gift.id || idx}
+            className="flex min-w-0 flex-col rounded-2xl border-2 border-red-soft/60 bg-gradient-to-br from-red-soft/20 to-red-soft/5 p-4 sm:p-5"
+          >
+            <span className="mb-2 inline-flex w-fit rounded-full bg-red-soft/40 px-2 py-0.5 text-xs font-bold text-dark">
+              {t('host.guest.giftCard.avoidBadge', 'Izbegavati')}
+            </span>
+            <span className="break-words text-lg font-bold text-dark sm:text-xl">{gift.name}</span>
+            {gift.description ? (
+              <p className="mt-1 break-words text-sm text-dark-light">{gift.description}</p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -908,7 +957,7 @@ function AvoidSection({ items, title, subtitle, open, onToggle }: AvoidSectionPr
 function GuestSkeleton() {
   return (
     <div className="bg-bg pb-32">
-      <div className="relative min-h-[58vh] overflow-hidden bg-gradient-to-br from-coral/40 via-coral/30 to-gold/30 sm:min-h-[44vh]">
+      <div className="relative aspect-[1200/630] w-full overflow-hidden bg-gradient-to-br from-coral/40 via-coral/30 to-gold/30">
         <div className="absolute inset-x-0 bottom-8 mx-auto flex max-w-md flex-col items-center gap-3 px-6">
           <div className="h-12 w-12 animate-pulse rounded-full bg-white/40" />
           <div className="h-7 w-3/4 animate-pulse rounded bg-white/40" />
@@ -916,7 +965,7 @@ function GuestSkeleton() {
         </div>
       </div>
       <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8">
-        <div className="-mt-8 rounded-[20px] border border-white/40 bg-white/75 p-6 shadow-card backdrop-blur-md">
+        <div className="mt-4 rounded-[20px] border border-white/40 bg-white/75 p-6 shadow-card backdrop-blur-md md:-mt-8">
           <div className="h-4 w-3/4 animate-pulse rounded bg-gray-light" />
           <div className="mt-2 h-4 w-1/2 animate-pulse rounded bg-gray-light" />
         </div>

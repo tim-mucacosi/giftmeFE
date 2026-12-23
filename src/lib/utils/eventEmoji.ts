@@ -1,7 +1,7 @@
 import type { EventType } from '@/types/event'
 
 const TYPE_EMOJIS: Record<EventType, string> = {
-  wedding: '💒',
+  wedding: '💍',
   birthday: '🎂',
   baptism: '⛪',
   baby_shower: '🍼',

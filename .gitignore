@@ -40,3 +40,8 @@ next-env.d.ts
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# local tool history
+.cc-history/
+
+certificates

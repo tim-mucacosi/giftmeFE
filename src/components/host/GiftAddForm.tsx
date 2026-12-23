@@ -17,6 +17,13 @@ import {
 } from '@/lib/validations/giftSchema'
 import type { Gift, GiftCategory } from '@/types/gift'
 import { trackEvent } from '@/lib/analytics/track'
+import { cn } from '@/lib/utils/cn'
+
+const CATEGORY_BADGE: Record<GiftCategory, { icon: string; className: string }> = {
+  want: { icon: '❤️', className: 'border-success bg-success/20' },
+  nice: { icon: '💛', className: 'border-gold bg-gold/20' },
+  avoid: { icon: '⛔', className: 'border-red-soft bg-red-soft/25' },
+}
 
 export type GiftDraft = Omit<Gift, 'id' | 'eventId' | 'reservedQuantity' | 'order'>
 
@@ -85,7 +92,23 @@ export function GiftAddForm({ open, onClose, onSubmit, category, initial }: Prop
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={t('host.create.step2.addGift')}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={initial ? t('host.create.step2.editGift', 'Izmeni poklon') : t('host.create.step2.addGift')}
+      subtitle={
+        <p
+          className={cn(
+            'inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 text-sm text-dark',
+            CATEGORY_BADGE[category].className,
+          )}
+        >
+          <span className="text-dark-light">{t('host.create.step2.form.categoryLabel', 'Kategorija')}:</span>
+          <span aria-hidden="true">{CATEGORY_BADGE[category].icon}</span>
+          <span className="font-bold">{t(`host.create.step2.categories.${category}`)}</span>
+        </p>
+      }
+    >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Input
           label={t('host.create.step2.form.name')}
@@ -127,7 +150,7 @@ export function GiftAddForm({ open, onClose, onSubmit, category, initial }: Prop
               <span className="text-sm font-semibold text-dark">
                 {t('host.create.step2.form.unlimited')}
               </span>
-              <span className="text-xs text-dark-light">
+              <span className="text-sm text-dark-light">
                 {t('host.create.step2.form.unlimitedHint')}
               </span>
             </label>
