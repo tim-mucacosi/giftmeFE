@@ -19,6 +19,8 @@ export interface EventDetailsData {
   date: string
   message: string
   backgroundImageUrl?: string
+  /** Blob URL of a newly picked invitation, or the server preview when editing. */
+  invitationPreviewUrl?: string
 }
 
 const TYPES: { key: EventType; icon: string }[] = [
@@ -37,13 +39,24 @@ interface Props {
   value: EventDetailsData
   onChange: (v: EventDetailsData) => void
   onImageFileChange?: (file: File | undefined) => void
+  /** Called with the picked file, or undefined when the host removes it. */
+  onInvitationFileChange?: (file: File | undefined) => void
   onNext: () => void
   errors?: Partial<Record<keyof EventDetailsData, string>>
 }
 
-export function EventDetailsStep({ value, onChange, onImageFileChange, onNext, errors }: Props) {
+export function EventDetailsStep({
+  value,
+  onChange,
+  onImageFileChange,
+  onInvitationFileChange,
+  onNext,
+  errors,
+}: Props) {
   const { t } = useTranslate()
   const [imageError, setImageError] = useState<string | null>(null)
+  const [invitationError, setInvitationError] = useState<string | null>(null)
+  const invitationInputRef = useRef<HTMLInputElement>(null)
   // Object URL of a just-picked file, pending crop confirmation.
   const [cropSrc, setCropSrc] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -221,6 +234,101 @@ export function EventDetailsStep({ value, onChange, onImageFileChange, onNext, e
           >
             🗑 {t('host.create.step1.imageRemove')}
           </button>
+        ) : null}
+      </div>
+
+      {/* Invitation card */}
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-semibold text-dark" htmlFor="invitation-image">
+          {t('host.create.step1.invitationLabel', 'Pozivnica (opciono)')}
+        </label>
+        <p className="text-xs text-dark-light">
+          {t(
+            'host.create.step1.invitationHelp',
+            'Gosti će moći da preuzmu pozivnicu sa strane za goste.',
+          )}
+        </p>
+
+        <label
+          htmlFor="invitation-image"
+          className="relative flex min-h-[160px] max-h-[320px] cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gray-light bg-white transition-colors hover:border-coral hover:bg-coral/5"
+        >
+          {value.invitationPreviewUrl ? (
+            // next/image cannot optimize blob or signed URLs.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={value.invitationPreviewUrl}
+              alt={t('host.create.step1.invitationLabel', 'Pozivnica (opciono)')}
+              className="max-h-[320px] w-full object-contain"
+              onError={() =>
+                setInvitationError(
+                  t('host.create.step1.invitationLoadFailed', 'Pozivnicu nije moguće prikazati.'),
+                )
+              }
+            />
+          ) : (
+            <div className="flex w-full flex-col items-center justify-center gap-2 p-6 text-center">
+              <span className="text-3xl" aria-hidden="true">
+                💌
+              </span>
+              <span className="text-sm text-dark-light">
+                {t('host.create.step1.invitationHint', 'Klikni da dodaš sliku pozivnice')}
+              </span>
+            </div>
+          )}
+          <input
+            id="invitation-image"
+            ref={invitationInputRef}
+            type="file"
+            accept={ACCEPTED_IMAGE_TYPES.join(',')}
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (!file) return
+              const problem = validateImageFile(file)
+              if (problem) {
+                setInvitationError(
+                  problem === 'type'
+                    ? t('host.create.step1.imageErrorType')
+                    : t('host.create.step1.imageErrorSize'),
+                )
+                e.target.value = ''
+                return
+              }
+              setInvitationError(null)
+              onInvitationFileChange?.(file)
+              // Lets the same file be picked again after a remove.
+              e.target.value = ''
+            }}
+          />
+        </label>
+
+        {invitationError ? (
+          <p className="text-sm font-medium text-coral" role="alert">
+            {invitationError}
+          </p>
+        ) : null}
+
+        {value.invitationPreviewUrl ? (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => invitationInputRef.current?.click()}
+              className="rounded-full border-2 border-gray-light px-3 py-1 text-xs font-semibold text-dark-light transition-colors hover:border-coral hover:text-coral"
+            >
+              🔄 {t('host.create.step1.invitationReplace', 'Zameni pozivnicu')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onInvitationFileChange?.(undefined)
+                setInvitationError(null)
+              }}
+              className="rounded-full border-2 border-gray-light px-3 py-1 text-xs font-semibold text-dark-light transition-colors hover:border-coral hover:text-coral"
+            >
+              🗑 {t('host.create.step1.invitationRemove', 'Ukloni pozivnicu')}
+            </button>
+          </div>
         ) : null}
       </div>
 

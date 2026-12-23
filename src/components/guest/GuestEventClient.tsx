@@ -8,7 +8,14 @@ import { GiftLinkPreview } from '@/components/shared/GiftLinkPreview'
 import { useToast } from '@/components/shared/Toast'
 import { useCurrentUser } from '@/lib/auth/useCurrentUser'
 import { loadSession } from '@/lib/auth/session'
-import { EventApiError, getEventById, reserveGift, type EventDetail, type DetailGift } from '@/lib/api/events'
+import {
+  EventApiError,
+  getEventById,
+  getInvitationDownloadUrl,
+  reserveGift,
+  type EventDetail,
+  type DetailGift,
+} from '@/lib/api/events'
 import { usePublishEventViewMode } from '@/lib/state/eventViewMode'
 import { getEventEmoji } from '@/lib/utils/eventEmoji'
 import { FALLBACK_COVER_IMAGE_URL } from '@/lib/utils/imageUpload'
@@ -395,6 +402,20 @@ export function GuestEventClient({ slug }: Props) {
             </p>
           </div>
         </div>
+
+        {event.hasInvitationCard ? (
+          <div className="mx-auto w-full max-w-2xl px-4 pt-4 sm:px-6 lg:px-8">
+            <a
+              href={getInvitationDownloadUrl(event.slug)}
+              rel="noopener"
+              onClick={() => trackEvent('invitation_downloaded')}
+              className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-coral bg-white px-5 py-3 text-base font-semibold text-coral shadow-card transition-colors hover:bg-coral hover:text-white"
+            >
+              <span aria-hidden="true">💌</span>
+              {t('host.guest.invitation.download', 'Preuzmi pozivnicu')}
+            </a>
+          </div>
+        ) : null}
 
         {/* Gift cards */}
         <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 lg:px-8">

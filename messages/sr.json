@@ -292,7 +292,13 @@
           "celebration": "Toplo slavlje",
           "blossom": "Nežni cvet",
           "evening": "Elegantno veče"
-        }
+        },
+        "invitationLabel": "Pozivnica (opciono)",
+        "invitationHelp": "Gosti će moći da preuzmu pozivnicu sa strane za goste.",
+        "invitationHint": "Klikni da dodaš sliku pozivnice",
+        "invitationReplace": "Zameni pozivnicu",
+        "invitationRemove": "Ukloni pozivnicu",
+        "invitationLoadFailed": "Pozivnicu nije moguće prikazati."
       },
       "step2": {
         "title": "Šta bi voleo da dobiješ? 🎁",
@@ -338,7 +344,9 @@
         "updateTitle": "Event je ažuriran!",
         "referral": "Poznaš nekoga kome bi ovo koristilo? Podeli PokloniMi.",
         "update": "Ažuriraj event",
-        "imageUploadFailed": "Nismo uspeli da otpremimo fotografiju. Možete pokušati ponovo iz Izmeni."
+        "imageUploadFailed": "Nismo uspeli da otpremimo fotografiju. Možete pokušati ponovo iz Izmeni.",
+        "invitationUploadFailed": "Pozivnicu nije bilo moguće sačuvati. Možeš je dodati kasnije kroz izmenu događaja.",
+        "invitationAdded": "Dodata"
       }
     },
     "dashboard": {
@@ -478,6 +486,9 @@
         "justTaken": "Uh — neko je upravo rezervisao ovaj poklon. Izaberite drugi?",
         "expired": "Ovaj događaj je već prošao; lista poklona je zatvorena.",
         "offline": "Izgleda da ste van mreže. Za rezervaciju poklona potrebna je internet veza."
+      },
+      "invitation": {
+        "download": "Preuzmi pozivnicu"
       }
     }
   },

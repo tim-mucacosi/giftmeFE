@@ -292,7 +292,13 @@
           "celebration": "Warme Feier",
           "blossom": "Zarte Blüte",
           "evening": "Eleganter Abend"
-        }
+        },
+        "invitationLabel": "Einladung (optional)",
+        "invitationHelp": "Gäste können die Einladung auf der Gästeseite herunterladen.",
+        "invitationHint": "Klicken, um ein Einladungsbild hinzuzufügen",
+        "invitationReplace": "Einladung ersetzen",
+        "invitationRemove": "Einladung entfernen",
+        "invitationLoadFailed": "Die Einladung kann nicht angezeigt werden."
       },
       "step2": {
         "title": "Was möchtest du bekommen? 🎁",
@@ -338,7 +344,9 @@
         "updateTitle": "Event aktualisiert!",
         "referral": "Kennst du jemanden, dem das helfen würde? Teile SchenkMir.",
         "update": "Event aktualisieren",
-        "imageUploadFailed": "Dein Foto konnte nicht hochgeladen werden. Du kannst es später über Bearbeiten erneut versuchen."
+        "imageUploadFailed": "Dein Foto konnte nicht hochgeladen werden. Du kannst es später über Bearbeiten erneut versuchen.",
+        "invitationUploadFailed": "Die Einladung konnte nicht gespeichert werden. Du kannst sie später beim Bearbeiten des Events hinzufügen.",
+        "invitationAdded": "Hinzugefügt"
       }
     },
     "dashboard": {
@@ -478,6 +486,9 @@
         "justTaken": "Oh nein — jemand hat dieses Geschenk gerade reserviert. Wähle ein anderes?",
         "expired": "Dieses Ereignis ist bereits vorbei; die Geschenkliste ist geschlossen.",
         "offline": "Du scheinst offline zu sein. Zum Reservieren ist eine Verbindung nötig."
+      },
+      "invitation": {
+        "download": "Einladung herunterladen"
       }
     }
   },

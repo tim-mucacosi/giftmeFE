@@ -82,6 +82,14 @@ export function ReviewStep({ details, gifts, isEditing, onEdit, onBack, onPublis
             <Row label={t('host.create.step1.typeLabel')} value={t(`eventTypes.${details.type}`)} />
             <Row label={t('host.create.step1.nameLabel')} value={details.name || '—'} />
             <Row label={t('host.create.step1.dateLabel')} value={details.date ? formatDate(details.date) : '—'} />
+            <Row
+              label={t('host.create.step1.invitationLabel', 'Pozivnica (opciono)')}
+              value={
+                details.invitationPreviewUrl
+                  ? t('host.create.step3.invitationAdded', 'Dodata')
+                  : '—'
+              }
+            />
           </dl>
           {details.message.trim() ? (
             <div className="mt-3 border-t border-gray-light pt-3">
