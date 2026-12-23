@@ -1,14 +1,10 @@
 export const RETURN_TO_PARAM = 'next'
-const DEFAULT_RETURN_TO = '/dashboard'
+// Signing in without a specific destination lands on the homepage.
+const DEFAULT_RETURN_TO = '/'
 /** Survives the full-page redirect of the OAuth handshake. */
 const STORAGE_KEY = 'poklonimi.returnTo'
 
-/**
- * Accept only same-origin absolute paths ("/create"). Anything else —
- * absolute URLs, protocol-relative "//evil.com", or a missing value — falls
- * back to the dashboard, so a crafted `?next=` cannot redirect users off-site
- * after they sign in.
- */
+/** Accept only same-origin absolute paths, so `?next=` cannot send users off-site. */
 export function safeReturnTo(value: string | null | undefined): string {
   if (!value) return DEFAULT_RETURN_TO
   if (!value.startsWith('/') || value.startsWith('//')) return DEFAULT_RETURN_TO

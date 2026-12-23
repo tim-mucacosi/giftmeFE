@@ -2,11 +2,14 @@
 
 import { useTranslate } from '@tolgee/react'
 import { Button } from '@/components/shared/Button'
+import { useCurrentUser } from '@/lib/auth/useCurrentUser'
 import { trackEvent } from '@/lib/analytics/track'
 import styles from './HeroBanner.module.css'
 
 export function HeroBanner() {
   const { t } = useTranslate()
+  const { user } = useCurrentUser()
+  const firstName = user?.name?.trim().split(/\s+/)[0]
 
   return (
     <section className={styles.hero}>
@@ -14,6 +17,13 @@ export function HeroBanner() {
       <div className={styles.glow2} aria-hidden="true" />
       <div className="mx-auto w-full max-w-container px-4 sm:px-6 lg:flex lg:items-center lg:gap-16 lg:px-8">
         <div className={styles.content}>
+          {user ? (
+            <p className="mb-3 text-lg font-semibold text-dark">
+              {firstName
+                ? t('landing.hero.greeting', { name: firstName, defaultValue: 'Zdravo, {name}! 👋' })
+                : t('landing.hero.greetingNoName', 'Zdravo! 👋')}
+            </p>
+          ) : null}
           <h1 className={styles.headline}>{t('landing.hero.headline')}</h1>
           <p className={styles.subheadline}>{t('landing.hero.subheadline')}</p>
           <div className={styles.ctaWrap}>
@@ -26,8 +36,13 @@ export function HeroBanner() {
             >
               {t('landing.hero.cta')}
             </Button>
+            {user ? (
+              <Button href="/dashboard" size="lg" variant="outline" fullWidth className="sm:w-auto">
+                {t('nav.dashboard')}
+              </Button>
+            ) : null}
           </div>
-          <p className={styles.note}>{t('landing.hero.note')}</p>
+          {user ? null : <p className={styles.note}>{t('landing.hero.note')}</p>}
         </div>
         <div className={styles.visual} aria-hidden="true">
           <div className={styles.phone}>

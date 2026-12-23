@@ -13,6 +13,8 @@ const config: Config = {
           DEFAULT: '#ff6b6b',
           light: '#ff8787',
           dark: '#e85d5d',
+          // Small coral text on light backgrounds, passes WCAG AA (5:1 on white).
+          ink: '#c93c3c',
         },
         gold: {
           DEFAULT: '#ffd93d',

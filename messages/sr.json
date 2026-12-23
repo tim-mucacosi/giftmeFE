@@ -57,7 +57,9 @@
       "subheadline": "Napravi listu želja, podeli sa gostima, i svi su srećni.",
       "cta": "Započni odmah — besplatno",
       "note": "Bez registracije za goste. Bez instalacije.",
-      "reserved": "Rezervisano"
+      "reserved": "Rezervisano",
+      "greeting": "Zdravo, {name}! 👋",
+      "greetingNoName": "Zdravo! 👋"
     },
     "howItWorks": {
       "title": "Kako funkcioniše?",
@@ -195,9 +197,12 @@
     "deleteAccount": {
       "title": "Obrisati nalog?",
       "confirm": "Da li ste sigurni da želite trajno da obrišete svoj nalog?",
-      "warning": "Vaš nalog i svi vaši podaci biće trajno obrisani. Sve vaše liste želja za predstojeća slavlja biće zatvorene i obrisane, pa ih gosti više neće moći otvoriti. Ova radnja se ne može poništiti.",
       "submit": "Obriši nalog",
-      "successToast": "Vaš nalog je obrisan"
+      "successToast": "Vaš nalog je obrisan",
+      "consequencesTitle": "Šta će se desiti:",
+      "consequenceAccount": "Vaš nalog i svi vaši podaci biće trajno obrisani.",
+      "consequenceLists": "Sve vaše liste želja za predstojeća slavlja biće zatvorene i obrisane, pa ih gosti više neće moći otvoriti.",
+      "consequenceFinal": "Ova radnja se ne može poništiti."
     },
     "resetPassword": {
       "title": "Resetuj svoju lozinku",
@@ -278,7 +283,6 @@
         "messageLabel": "Poruka gostima",
         "messagePlaceholder": "Dragi gosti, ovo su pokloni koji bi nam značili...",
         "imageLabel": "Pozadinska slika (opciono)",
-        "imageHint": "Prevuci sliku ovde ili klikni za upload",
         "imageErrorType": "Izaberite JPG, PNG ili WebP sliku.",
         "imageErrorSize": "Slika je prevelika (najviše 10 MB).",
         "imageRemove": "Ukloni sliku",
@@ -287,12 +291,24 @@
         "cropApply": "Primeni isečak",
         "dateErrorPast": "Datum ne može biti u prošlosti",
         "presetsLabel": "Predložene pozadine",
-        "presetsOr": "ili otpremi svoju sliku",
         "presets": {
           "celebration": "Toplo slavlje",
           "blossom": "Nežni cvet",
           "evening": "Elegantno veče"
-        }
+        },
+        "invitationLabel": "Pozivnica (opciono)",
+        "invitationHelp": "Gosti će moći da preuzmu pozivnicu sa strane za goste.",
+        "invitationHint": "Klikni da dodaš sliku pozivnice",
+        "invitationReplace": "Zameni pozivnicu",
+        "invitationRemove": "Ukloni pozivnicu",
+        "invitationLoadFailed": "Pozivnicu nije moguće prikazati.",
+        "imageHelp": "Izaberi jednu od ponuđenih ili otpremi svoju fotografiju.",
+        "imageUpload": "Otpremi sliku",
+        "imageChange": "Promeni",
+        "imagePreviewAlt": "Pregled naslovne fotografije",
+        "imagePreviewCaption": "Ovako će naslovna fotografija izgledati gostima.",
+        "cropHint": "Pomeri i uvećaj sliku. Deo u okviru je tačno ono što će gosti videti na vrhu stranice.",
+        "invitationStored": "Pozivnica je dodata."
       },
       "step2": {
         "title": "Šta bi voleo da dobiješ? 🎁",
@@ -318,7 +334,8 @@
           "linkPlaceholder": "npr. www.prodavnica.rs/proizvod",
           "linkError": "Unesite ispravan link (npr. https://…)",
           "submit": "Dodaj",
-          "editSubmit": "Sačuvaj izmene"
+          "editSubmit": "Sačuvaj izmene",
+          "categoryLabel": "Kategorija"
         },
         "moveUp": "Pomeri gore",
         "moveDown": "Pomeri dole",
@@ -326,7 +343,9 @@
           "title": "Ukloniti ovaj poklon?",
           "text": "Biće uklonjen sa tvoje liste i gosti ga više neće videti."
         },
-        "emptyHint": "Dodaj bar jedan poklon da bi nastavio/la."
+        "emptyHint": "Dodaj bar jedan poklon da bi nastavio/la.",
+        "categoryEmpty": "Još nema poklona u ovoj kategoriji.",
+        "editGift": "Izmeni poklon"
       },
       "step3": {
         "title": "Pregled",
@@ -338,7 +357,9 @@
         "updateTitle": "Event je ažuriran!",
         "referral": "Poznaš nekoga kome bi ovo koristilo? Podeli PokloniMi.",
         "update": "Ažuriraj event",
-        "imageUploadFailed": "Nismo uspeli da otpremimo fotografiju. Možete pokušati ponovo iz Izmeni."
+        "imageUploadFailed": "Nismo uspeli da otpremimo fotografiju. Možete pokušati ponovo iz Izmeni.",
+        "invitationUploadFailed": "Pozivnicu nije bilo moguće sačuvati. Možeš je dodati kasnije kroz izmenu događaja.",
+        "invitationAdded": "Dodata"
       }
     },
     "dashboard": {
@@ -398,12 +419,19 @@
         "title": "Status poklona",
         "reserved": "Rezervisano",
         "guests": "Rezervacije",
-        "unlimited": "Neograničeno",
         "reservationsTitle": "Rezervacije gostiju",
         "noReservations": "Još nema rezervacija. Podelite link sa gostima!",
         "showAll": "Prikaži sve",
         "showLess": "Prikaži manje",
-        "anonymous": "Anonimni gost"
+        "anonymous": "Anonimni gost",
+        "ofTotal": "{reserved} od {total}",
+        "reservedCaption": "komada, kod poklona sa zadatom količinom",
+        "guestsCaption": "ukupno, za sve poklone",
+        "unlimitedBadge": "Bez ograničenja",
+        "unlimitedCount": "Rezervisano {count, plural, one {# put} few {# puta} other {# puta}}",
+        "unlimitedNone": "Još niko nije rezervisao",
+        "limitedLabel": "Rezervisano: {reserved} od {total}",
+        "limitedFull": "Sve rezervisano ({total} od {total})"
       },
       "progress": {
         "reserved": "Rezervisani pokloni"
@@ -419,7 +447,8 @@
       "welcome": "Izaberi poklon ispod — čim izabereš, domaćin zna i ostali gosti ga neće videti kao dostupan.",
       "count": {
         "available": "dostupno",
-        "allReserved": "Svi su rezervisani"
+        "allReserved": "Svi su rezervisani",
+        "avoidItems": "{count, plural, one {# stavka} few {# stavke} other {# stavki}}"
       },
       "empty": {
         "want": "Još uvek ništa na listi želja.",
@@ -432,16 +461,12 @@
         "welcomeToo": "Dobrodošlo i ovo",
         "unlimited": "Uvek dostupno",
         "remaining": "Preostalo",
-        "pickedByYou": "vaš izbor"
+        "pickedByYou": "vaš izbor",
+        "avoidBadge": "Izbegavati"
       },
       "sep": {
         "gold": "💛 Dobrodošlo i ovo",
         "avoid": "⬇️ Manje važno"
-      },
-      "sections": {
-        "avoid": {
-          "subtitle": "stvari koje ne bi voleli"
-        }
       },
       "footer": {
         "brand": "Powered by PokloniMi 🎁",
@@ -478,7 +503,12 @@
         "justTaken": "Uh — neko je upravo rezervisao ovaj poklon. Izaberite drugi?",
         "expired": "Ovaj događaj je već prošao; lista poklona je zatvorena.",
         "offline": "Izgleda da ste van mreže. Za rezervaciju poklona potrebna je internet veza."
-      }
+      },
+      "invitation": {
+        "download": "Preuzmi pozivnicu",
+        "unavailable": "Pozivnica trenutno nije dostupna. Pokušaj ponovo malo kasnije."
+      },
+      "backToEvent": "Nazad na event"
     }
   },
   "eventTypes": {

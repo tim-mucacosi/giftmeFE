@@ -77,6 +77,7 @@ interface ApiEventDto {
   iAmOkWithIt?: ApiGift[]
   iDontWant?: ApiGift[]
   reservations?: ApiReservation[]
+  hasInvitationCard?: boolean
 }
 
 export interface DetailGift {
@@ -114,6 +115,7 @@ export interface EventDetail {
   hostName?: string
   message: string
   backgroundImageUrl?: string
+  hasInvitationCard: boolean
   /** ISO date string of the celebration. Falls back to createdAt for legacy events. */
   date: string
   createdAt: string
@@ -206,6 +208,7 @@ export function mapApiEventDetail(dto: ApiEventDto): EventDetail {
     hostName: extractHostName(dto.user),
     message: typeof dto.message === 'string' ? dto.message : '',
     backgroundImageUrl: dto.backgroundImageUrl,
+    hasInvitationCard: dto.hasInvitationCard === true,
     date: base.date,
     createdAt: base.createdAt,
     gifts: {
@@ -279,6 +282,7 @@ function mockDetail(idOrSlug: string): EventDetail | null {
     hostName: 'Mock host',
     message: ev.message ?? '',
     backgroundImageUrl: ev.backgroundImageUrl,
+    hasInvitationCard: false,
     date: ev.date,
     createdAt: ev.createdAt,
     gifts: {
@@ -450,6 +454,68 @@ export async function uploadEventImage(file: File, token: string): Promise<strin
   const url = (data as { data?: { url?: string } })?.data?.url
   if (!url) throw new EventApiError('Image upload failed', response.status)
   return url
+}
+
+export function getInvitationDownloadUrl(slug: string): string {
+  return `${API_URL}/events/public/${encodeURIComponent(slug)}/invitation`
+}
+
+/** Signed download link for a guest, or throws when the invitation is unavailable. */
+export async function resolveInvitationDownload(slug: string): Promise<string> {
+  const response = await apiFetch(
+    `/events/public/${encodeURIComponent(slug)}/invitation?format=json`,
+    { headers: { Accept: 'application/json' } },
+  )
+  const body = await readJson(response)
+  if (!response.ok) throwApiError(response, body)
+  const url = (body as { data?: { url?: unknown } } | null)?.data?.url
+  if (typeof url !== 'string') throw new EventApiError('Invitation is unavailable', response.status)
+  return url
+}
+
+/** Owner only preview of a stored invitation, null when there is none. */
+export async function getInvitationPreview(eventId: string, token: string): Promise<string | null> {
+  if (USE_MOCKS) return null
+  const response = await apiFetch(`/events/${encodeURIComponent(eventId)}/invitation`, {
+    headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+  })
+  if (response.status === 404) return null
+  const body = await readJson(response)
+  if (!response.ok) throwApiError(response, body)
+  const url = (body as { data?: { previewUrl?: unknown } } | null)?.data?.previewUrl
+  return typeof url === 'string' ? url : null
+}
+
+/** Upload or replace an event's invitation card. Owner only. */
+export async function uploadInvitationCard(
+  eventId: string,
+  file: File,
+  token: string,
+): Promise<void> {
+  if (USE_MOCKS) return
+
+  const body = new FormData()
+  body.append('image', file)
+
+  const response = await apiFetch(`/events/${encodeURIComponent(eventId)}/invitation`, {
+    method: 'PUT',
+    headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+    body,
+  })
+  if (!response.ok) throwApiError(response, await readJson(response))
+}
+
+/** Remove an event's invitation card. Owner only. */
+export async function deleteInvitationCard(eventId: string, token: string): Promise<void> {
+  if (USE_MOCKS) return
+
+  const response = await apiFetch(`/events/${encodeURIComponent(eventId)}/invitation`, {
+    method: 'DELETE',
+    headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+  })
+  // Already gone is the outcome the caller wanted.
+  if (response.status === 404) return
+  if (!response.ok) throwApiError(response, await readJson(response))
 }
 
 export async function deleteEvent(id: string, token: string): Promise<void> {

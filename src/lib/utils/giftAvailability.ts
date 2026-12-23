@@ -28,3 +28,19 @@ export function remainingLabel(gift: Pick<DetailGift, 'unlimited' | 'quantity' |
   if (gift.unlimited) return null
   return Math.max(0, gift.quantity - gift.reservedQuantity)
 }
+
+export type ReservationStatus =
+  | { kind: 'unlimited'; count: number }
+  | { kind: 'limited'; reserved: number; total: number; state: 'none' | 'partial' | 'full' }
+
+/** What the host sees per gift: a count for unlimited gifts, progress for the rest. */
+export function reservationStatus(
+  gift: Pick<DetailGift, 'unlimited' | 'quantity' | 'reservedQuantity'>,
+): ReservationStatus {
+  const reserved = Math.max(0, gift.reservedQuantity)
+  if (gift.unlimited) return { kind: 'unlimited', count: reserved }
+  const total = Math.max(1, gift.quantity)
+  const shown = Math.min(reserved, total)
+  const state = shown === 0 ? 'none' : shown >= total ? 'full' : 'partial'
+  return { kind: 'limited', reserved: shown, total, state }
+}

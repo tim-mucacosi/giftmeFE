@@ -174,11 +174,26 @@ export function UserMenu({ user, onLogout }: Props) {
         }}
         title={t('auth.deleteAccount.title')}
       >
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-dark">{t('auth.deleteAccount.confirm')}</p>
-          <p className="rounded-xl bg-red-soft/15 px-3 py-2 text-xs text-dark">
-            ⚠️ {t('auth.deleteAccount.warning')}
-          </p>
+        <div className="flex flex-col gap-5">
+          <p className="text-base font-semibold text-dark">{t('auth.deleteAccount.confirm')}</p>
+          <div className="rounded-2xl border-2 border-red-soft bg-red-soft/15 p-4" role="alert">
+            <p className="flex items-center gap-2 text-base font-bold text-dark">
+              <span aria-hidden="true">⚠️</span>
+              {t('auth.deleteAccount.consequencesTitle', 'Šta će se desiti:')}
+            </p>
+            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-6 text-sm leading-relaxed text-dark sm:text-base">
+              <li>{t('auth.deleteAccount.consequenceAccount', 'Vaš nalog i svi vaši podaci biće trajno obrisani.')}</li>
+              <li>
+                {t(
+                  'auth.deleteAccount.consequenceLists',
+                  'Sve vaše liste želja za predstojeća slavlja biće zatvorene i obrisane, pa ih gosti više neće moći otvoriti.',
+                )}
+              </li>
+              <li className="font-semibold">
+                {t('auth.deleteAccount.consequenceFinal', 'Ova radnja se ne može poništiti.')}
+              </li>
+            </ul>
+          </div>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="outline" type="button" onClick={() => setDeleteOpen(false)} disabled={deleting}>
               {t('common.buttons.cancel')}

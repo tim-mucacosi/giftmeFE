@@ -100,7 +100,7 @@ export function GiftListStep({ gifts, onChange, onNext, onBack }: Props) {
               'rounded-2xl',
               palette === 'want' && 'bg-gradient-to-br from-success/15 to-success/5 p-1',
               palette === 'nice' && 'bg-gradient-to-br from-gold/15 to-gold/5 p-1',
-              palette === 'avoid' && 'border-2 border-dashed border-red-soft bg-red-soft/5 p-1',
+              palette === 'avoid' && 'bg-gradient-to-br from-red-soft/15 to-red-soft/5 p-1',
             )}
           >
             <button
@@ -110,7 +110,7 @@ export function GiftListStep({ gifts, onChange, onNext, onBack }: Props) {
                 'flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left transition-colors',
                 palette === 'want' && 'bg-gradient-to-r from-success to-success/80 text-dark',
                 palette === 'nice' && 'bg-gradient-to-r from-gold to-gold-light text-dark',
-                palette === 'avoid' && 'text-dark-light',
+                palette === 'avoid' && 'bg-gradient-to-r from-red-soft to-red-soft/80 text-dark',
               )}
               aria-expanded={open}
             >
@@ -122,25 +122,36 @@ export function GiftListStep({ gifts, onChange, onNext, onBack }: Props) {
                   <div className="text-base font-extrabold tracking-tight">
                     {t(`host.create.step2.categories.${key}`)}
                   </div>
-                  <div className="text-xs opacity-85">
+                  <div className="text-sm opacity-85">
                     {t(`host.create.step2.categories.${key}Tagline`)}
                   </div>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="rounded-full bg-white/25 px-2 py-0.5 text-xs font-bold">
+                <span className="min-w-[28px] rounded-full bg-white/50 px-2.5 py-0.5 text-center text-sm font-bold">
                   {items.length}
                 </span>
-                <span aria-hidden="true" className={cn(open && 'rotate-180')}>
-                  ▾
-                </span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className={cn('h-5 w-5 transition-transform', open && 'rotate-180')}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
               </div>
             </button>
 
             {open ? (
               <div className="flex flex-col gap-2 p-3">
                 {items.length === 0 ? (
-                  <p className="px-2 py-3 text-center text-sm text-dark-light">—</p>
+                  <p className="rounded-xl bg-white/70 px-3 py-3 text-center text-sm text-dark-light">
+                    {t('host.create.step2.categoryEmpty', 'Još nema poklona u ovoj kategoriji.')}
+                  </p>
                 ) : (
                   items.map((g, idx) => (
                     <div
@@ -178,33 +189,35 @@ export function GiftListStep({ gifts, onChange, onNext, onBack }: Props) {
                       </div>
                       <div className="flex-1 overflow-hidden">
                         <div className="flex items-center gap-1.5">
-                          <span className="truncate text-sm font-bold text-dark">
+                          <span className="truncate text-base font-bold text-dark">
                             {g.name}
                           </span>
                           {key !== 'avoid' ? (
-                            <span className="shrink-0 rounded-full bg-gray-light/60 px-1.5 py-0.5 text-[10px] font-bold text-dark-light">
+                            <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-xs font-bold text-dark">
                               {g.unlimited ? '∞' : `×${g.quantity}`}
                             </span>
                           ) : null}
                         </div>
                         {g.description ? (
-                          <div className="truncate text-xs text-dark-light">{g.description}</div>
+                          <div className="truncate text-sm text-dark-light">{g.description}</div>
                         ) : null}
                         {g.link ? <GiftLinkPreview url={g.link} /> : null}
                       </div>
                       <button
                         type="button"
                         onClick={() => setEditingId(g.id)}
-                        className="rounded-full p-2 text-dark-light hover:text-coral"
-                        aria-label={t('common.buttons.edit')}
+                        className={ICON_ACTION}
+                        aria-label={`${t('common.buttons.edit')}: ${g.name}`}
+                        title={t('common.buttons.edit')}
                       >
                         ✏️
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeletingId(g.id)}
-                        className="rounded-full p-2 text-dark-light hover:text-coral"
-                        aria-label={t('common.buttons.delete')}
+                        className={ICON_ACTION}
+                        aria-label={`${t('common.buttons.delete')}: ${g.name}`}
+                        title={t('common.buttons.delete')}
                       >
                         🗑
                       </button>
@@ -214,7 +227,7 @@ export function GiftListStep({ gifts, onChange, onNext, onBack }: Props) {
                 <div className="flex justify-center pt-1 pb-1">
                   <Button
                     type="button"
-                    variant={palette === 'nice' ? 'gold' : palette === 'want' ? 'success' : 'coral'}
+                    variant={palette === 'nice' ? 'gold' : palette === 'want' ? 'success' : 'rose'}
                     size="sm"
                     onClick={() => setAddingInto(key)}
                     className="px-6"
@@ -315,3 +328,6 @@ export function GiftListStep({ gifts, onChange, onNext, onBack }: Props) {
     </div>
   )
 }
+
+const ICON_ACTION =
+  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg transition-colors hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral'

@@ -7,7 +7,16 @@ import { StepIndicator } from './StepIndicator'
 import { EventDetailsStep, type EventDetailsData } from './EventDetailsStep'
 import { GiftListStep, type DraftGift } from './GiftListStep'
 import { ReviewStep } from './ReviewStep'
-import { createEvent, updateEvent, uploadEventImage, EventApiError, getEventById } from '@/lib/api/events'
+import {
+  createEvent,
+  updateEvent,
+  uploadEventImage,
+  uploadInvitationCard,
+  deleteInvitationCard,
+  getInvitationPreview,
+  EventApiError,
+  getEventById,
+} from '@/lib/api/events'
 import { useToast } from '@/components/shared/Toast'
 import { useCurrentUser } from '@/lib/auth/useCurrentUser'
 import { loadSession } from '@/lib/auth/session'
@@ -20,6 +29,8 @@ interface Draft {
   details: EventDetailsData
   gifts: DraftGift[]
   imageFile?: File
+  /** Newly picked invitation, uploaded after the event itself is saved. */
+  invitationFile?: File
 }
 
 const emptyDraft: Draft = {
@@ -27,6 +38,7 @@ const emptyDraft: Draft = {
   details: { type: 'wedding', name: '', date: '', message: '' },
   gifts: [],
   imageFile: undefined,
+  invitationFile: undefined,
 }
 
 // Three-step wizard behind /create and /edit. With ?eventId= it loads that
@@ -48,6 +60,8 @@ export function EventWizard() {
   // Date the event had when loaded for editing. Keeping it unchanged is
   // allowed even if it is in the past; picking a new past date is not.
   const [initialDate, setInitialDate] = useState<string | undefined>(undefined)
+  // Lets publish tell a removed invitation from one that never existed.
+  const [hadInvitation, setHadInvitation] = useState(false)
 
   useEffect(() => {
     // Editing arrives with ?eventId=, so only a bare /create visit starts
@@ -93,6 +107,7 @@ export function EventWizard() {
               date: eventDate,
               message: event.message,
               backgroundImageUrl: event.backgroundImageUrl,
+              hasInvitation: event.hasInvitationCard,
             },
             gifts: [
               ...event.gifts.want.map(toDraftGift('want')),
@@ -101,6 +116,20 @@ export function EventWizard() {
             ],
           })
           setInitialDate(eventDate)
+          setHadInvitation(event.hasInvitationCard)
+          // A failed preview must not block the form.
+          if (event.hasInvitationCard && session?.accessToken) {
+            getInvitationPreview(eventId, session.accessToken)
+              .then((previewUrl) => {
+                if (!previewUrl) return
+                setDraft((d) =>
+                  d.details.hasInvitation && !d.invitationFile && !d.details.invitationPreviewUrl
+                    ? { ...d, details: { ...d.details, invitationPreviewUrl: previewUrl } }
+                    : d,
+                )
+              })
+              .catch(() => {})
+          }
         }
       } catch (err) {
         toast.error(t('common.errors.generic'))
@@ -122,6 +151,23 @@ export function EventWizard() {
 
   const setImageFile = (imageFile: File | undefined) =>
     setDraft((d) => ({ ...d, imageFile }))
+
+  // Removing clears hasInvitation, so publish deletes the stored one.
+  const setInvitationFile = (invitationFile: File | undefined) =>
+    setDraft((d) => {
+      if (d.details.invitationPreviewUrl?.startsWith('blob:')) {
+        URL.revokeObjectURL(d.details.invitationPreviewUrl)
+      }
+      return {
+        ...d,
+        invitationFile,
+        details: {
+          ...d.details,
+          hasInvitation: !!invitationFile,
+          invitationPreviewUrl: invitationFile ? URL.createObjectURL(invitationFile) : undefined,
+        },
+      }
+    })
 
   const validateStep1 = useCallback(() => {
     const keys = validateEventDetails(
@@ -195,6 +241,25 @@ export function EventWizard() {
         ? await updateEvent(eventId, eventPayload, session.accessToken)
         : await createEvent(eventPayload, session.accessToken)
 
+      // Needs the saved event id. A failure only shows a toast.
+      const savedId = saved?.id ?? eventId
+      if (savedId) {
+        try {
+          if (draft.invitationFile) {
+            await uploadInvitationCard(savedId, draft.invitationFile, session.accessToken)
+          } else if (hadInvitation && !draft.details.hasInvitation) {
+            await deleteInvitationCard(savedId, session.accessToken)
+          }
+        } catch {
+          toast.info(
+            t(
+              'host.create.step3.invitationUploadFailed',
+              'Pozivnicu nije bilo moguće sačuvati. Možeš je dodati kasnije kroz izmenu događaja.',
+            ),
+          )
+        }
+      }
+
       if (eventId) {
         trackEvent('event_edited')
       } else {
@@ -251,6 +316,7 @@ export function EventWizard() {
             value={draft.details}
             onChange={setDetails}
             onImageFileChange={setImageFile}
+            onInvitationFileChange={setInvitationFile}
             onNext={goNext}
             errors={errors}
           />

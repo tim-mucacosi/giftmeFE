@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslate } from '@tolgee/react'
 import { Button } from '@/components/shared/Button'
 import { Input } from '@/components/shared/Input'
+import { PasswordInput } from '@/components/shared/PasswordInput'
 import { useToast } from '@/components/shared/Toast'
 import { GoogleAuthButton } from '@/components/shared/GoogleAuthButton'
 import { loginSchema, type LoginSchema } from '@/lib/validations/authSchema'
@@ -23,7 +24,6 @@ export default function LoginPage() {
   const searchParams = useSearchParams()
   const next = safeReturnTo(searchParams.get(RETURN_TO_PARAM))
   const toast = useToast()
-  const [showPassword, setShowPassword] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
@@ -106,47 +106,23 @@ export default function LoginPage() {
             {...register('email')}
           />
 
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-baseline justify-between">
-              <label htmlFor="login-password" className="text-sm font-semibold text-dark">
-                {t('host.login.passwordLabel')}
-              </label>
+          <PasswordInput
+            id="login-password"
+            label={t('host.login.passwordLabel')}
+            labelAside={
               <Link
                 href="/forgot-password"
-                className="text-xs font-semibold text-coral hover:text-coral-dark"
+                className="text-sm font-semibold text-coral hover:text-coral-dark"
               >
                 {t('host.login.forgotPassword')}
               </Link>
-            </div>
-            <div className="relative">
-              <input
-                id="login-password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder={t('host.login.passwordPlaceholder')}
-                autoComplete="current-password"
-                aria-invalid={!!errors.password}
-                className={`h-12 min-h-[48px] w-full rounded-xl border-2 bg-white px-4 pr-14 text-base text-dark transition-colors duration-200 placeholder:text-gray focus:border-coral focus:outline-none ${
-                  errors.password ? 'border-coral' : 'border-gray-light'
-                }`}
-                {...register('password')}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((s) => !s)}
-                aria-label={
-                  showPassword
-                    ? t('auth.register.hidePassword')
-                    : t('auth.register.showPassword')
-                }
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-3 py-1 text-xs font-semibold text-dark-light hover:text-coral"
-              >
-                {showPassword ? '🙈' : '👁'}
-              </button>
-            </div>
-            {errors.password?.message ? (
-              <p className="text-xs font-medium text-coral">{t(errors.password.message)}</p>
-            ) : null}
-          </div>
+            }
+            placeholder={t('host.login.passwordPlaceholder')}
+            autoComplete="current-password"
+            aria-invalid={!!errors.password}
+            error={errors.password?.message ? t(errors.password.message) : undefined}
+            {...register('password')}
+          />
 
           {formError ? (
             <div

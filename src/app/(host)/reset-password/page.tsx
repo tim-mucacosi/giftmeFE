@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslate } from '@tolgee/react'
 import { Button } from '@/components/shared/Button'
-import { Input } from '@/components/shared/Input'
+import { PasswordInput } from '@/components/shared/PasswordInput'
 import {
   resetPasswordSchema,
   type ResetPasswordSchema,
@@ -131,8 +131,7 @@ export default function ResetPasswordPage() {
           noValidate
           className="flex flex-col gap-4"
         >
-          <Input
-            type="password"
+          <PasswordInput
             label={t('auth.resetPassword.passwordLabel')}
             placeholder={t('auth.resetPassword.passwordPlaceholder')}
             autoComplete="new-password"
@@ -145,8 +144,7 @@ export default function ResetPasswordPage() {
             {...register('password')}
           />
 
-          <Input
-            type="password"
+          <PasswordInput
             label={t('auth.resetPassword.confirmPasswordLabel')}
             placeholder={t('auth.resetPassword.confirmPasswordPlaceholder')}
             autoComplete="new-password"

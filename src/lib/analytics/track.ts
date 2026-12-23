@@ -24,6 +24,7 @@ export interface AnalyticsEventMap {
   event_link_copied: { source: 'host_review' | 'host_overview' | 'host_dashboard' | 'guest_page' }
   event_edited: undefined
   view_event: { event_type: string; gift_count: number }
+  invitation_downloaded: undefined
   gift_reserve_start: undefined
   gift_reserved: undefined
   dashboard_view: undefined

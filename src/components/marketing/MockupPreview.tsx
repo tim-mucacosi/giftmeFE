@@ -40,7 +40,7 @@ export function MockupPreview() {
                   }}
                 />
                 <div className="relative">
-                  <div className="text-2xl leading-none">💒</div>
+                  <div className="text-2xl leading-none">💍</div>
                   <div className="mt-1 text-sm font-extrabold text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]">
                     {t('landing.mockup.eventName')}
                   </div>

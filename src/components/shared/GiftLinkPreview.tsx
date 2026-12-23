@@ -22,7 +22,7 @@ export function GiftLinkPreview({ url, className }: Props) {
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        'inline-flex max-w-full items-center gap-1 truncate text-xs font-medium text-coral hover:underline',
+        'inline-flex max-w-full items-center gap-1 truncate text-sm font-semibold text-coral-ink hover:underline',
         className,
       )}
     >

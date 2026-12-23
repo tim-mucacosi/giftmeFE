@@ -57,7 +57,9 @@
       "subheadline": "Erstelle eine Wunschliste, teile sie mit deinen Gästen, alle gewinnen.",
       "cta": "Event erstellen — kostenlos",
       "note": "Keine Anmeldung für Gäste. Keine App-Installation.",
-      "reserved": "Reserviert"
+      "reserved": "Reserviert",
+      "greeting": "Hallo, {name}! 👋",
+      "greetingNoName": "Hallo! 👋"
     },
     "howItWorks": {
       "title": "So funktioniert's",
@@ -195,9 +197,12 @@
     "deleteAccount": {
       "title": "Konto löschen?",
       "confirm": "Möchtest du dein Konto wirklich endgültig löschen?",
-      "warning": "Dein Konto und alle deine Daten werden endgültig gelöscht. Alle Wunschlisten für bevorstehende Feiern werden geschlossen und entfernt, Gäste können sie danach nicht mehr öffnen. Diese Aktion kann nicht rückgängig gemacht werden.",
       "submit": "Konto löschen",
-      "successToast": "Dein Konto wurde gelöscht"
+      "successToast": "Dein Konto wurde gelöscht",
+      "consequencesTitle": "Was passiert:",
+      "consequenceAccount": "Dein Konto und alle deine Daten werden dauerhaft gelöscht.",
+      "consequenceLists": "Alle deine Wunschlisten für kommende Feiern werden geschlossen und gelöscht, Gäste können sie dann nicht mehr öffnen.",
+      "consequenceFinal": "Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "resetPassword": {
       "title": "Passwort zurücksetzen",
@@ -278,7 +283,6 @@
         "messageLabel": "Nachricht an die Gäste",
         "messagePlaceholder": "Liebe Gäste, das sind die Geschenke, die uns viel bedeuten würden...",
         "imageLabel": "Hintergrundbild (optional)",
-        "imageHint": "Bild hierhin ziehen oder klicken",
         "imageErrorType": "Bitte wähle ein JPG-, PNG- oder WebP-Bild.",
         "imageErrorSize": "Bild ist zu groß (max. 10 MB).",
         "imageRemove": "Bild entfernen",
@@ -287,12 +291,24 @@
         "cropApply": "Zuschnitt übernehmen",
         "dateErrorPast": "Das Datum darf nicht in der Vergangenheit liegen",
         "presetsLabel": "Vorgeschlagene Titelbilder",
-        "presetsOr": "oder eigenes Bild hochladen",
         "presets": {
           "celebration": "Warme Feier",
           "blossom": "Zarte Blüte",
           "evening": "Eleganter Abend"
-        }
+        },
+        "invitationLabel": "Einladung (optional)",
+        "invitationHelp": "Gäste können die Einladung auf der Gästeseite herunterladen.",
+        "invitationHint": "Klicken, um ein Einladungsbild hinzuzufügen",
+        "invitationReplace": "Einladung ersetzen",
+        "invitationRemove": "Einladung entfernen",
+        "invitationLoadFailed": "Die Einladung kann nicht angezeigt werden.",
+        "imageHelp": "Wähle eines der Titelbilder oder lade ein eigenes Foto hoch.",
+        "imageUpload": "Foto hochladen",
+        "imageChange": "Ändern",
+        "imagePreviewAlt": "Vorschau des Titelbilds",
+        "imagePreviewCaption": "So sehen die Gäste das Titelbild.",
+        "cropHint": "Verschiebe und zoome das Foto. Der Ausschnitt im Rahmen ist genau das, was Gäste oben auf der Seite sehen.",
+        "invitationStored": "Eine Einladung ist hinzugefügt."
       },
       "step2": {
         "title": "Was möchtest du bekommen? 🎁",
@@ -318,7 +334,8 @@
           "linkPlaceholder": "z. B. www.shop.de/produkt",
           "linkError": "Geben Sie einen gültigen Link ein (z. B. https://…)",
           "submit": "Hinzufügen",
-          "editSubmit": "Änderungen speichern"
+          "editSubmit": "Änderungen speichern",
+          "categoryLabel": "Kategorie"
         },
         "moveUp": "Nach oben",
         "moveDown": "Nach unten",
@@ -326,7 +343,9 @@
           "title": "Dieses Geschenk entfernen?",
           "text": "Es wird von deiner Liste entfernt und Gäste sehen es dann nicht mehr."
         },
-        "emptyHint": "Fügen Sie mindestens ein Geschenk hinzu, um fortzufahren."
+        "emptyHint": "Fügen Sie mindestens ein Geschenk hinzu, um fortzufahren.",
+        "categoryEmpty": "In dieser Kategorie gibt es noch keine Geschenke.",
+        "editGift": "Geschenk bearbeiten"
       },
       "step3": {
         "title": "Übersicht",
@@ -338,7 +357,9 @@
         "updateTitle": "Event aktualisiert!",
         "referral": "Kennst du jemanden, dem das helfen würde? Teile SchenkMir.",
         "update": "Event aktualisieren",
-        "imageUploadFailed": "Dein Foto konnte nicht hochgeladen werden. Du kannst es später über Bearbeiten erneut versuchen."
+        "imageUploadFailed": "Dein Foto konnte nicht hochgeladen werden. Du kannst es später über Bearbeiten erneut versuchen.",
+        "invitationUploadFailed": "Die Einladung konnte nicht gespeichert werden. Du kannst sie später beim Bearbeiten des Events hinzufügen.",
+        "invitationAdded": "Hinzugefügt"
       }
     },
     "dashboard": {
@@ -398,12 +419,19 @@
         "title": "Geschenkstatus",
         "reserved": "Reserviert",
         "guests": "Reservierungen",
-        "unlimited": "Unbegrenzt",
         "reservationsTitle": "Gästereservierungen",
         "noReservations": "Noch keine Reservierungen. Teile den Link mit deinen Gästen!",
         "showAll": "Alle anzeigen",
         "showLess": "Weniger anzeigen",
-        "anonymous": "Anonymer Gast"
+        "anonymous": "Anonymer Gast",
+        "ofTotal": "{reserved} von {total}",
+        "reservedCaption": "Stück, bei Geschenken mit fester Menge",
+        "guestsCaption": "insgesamt, für alle Geschenke",
+        "unlimitedBadge": "Unbegrenzt",
+        "unlimitedCount": "{count, plural, one {# Mal} other {# Mal}} reserviert",
+        "unlimitedNone": "Noch keine Reservierungen",
+        "limitedLabel": "Reserviert: {reserved} von {total}",
+        "limitedFull": "Alles reserviert ({total} von {total})"
       },
       "progress": {
         "reserved": "Reservierte Geschenke"
@@ -419,7 +447,8 @@
       "welcome": "Wähle unten ein Geschenk aus — sobald du gewählt hast, weiß der Gastgeber Bescheid und andere Gäste sehen es nicht mehr als verfügbar.",
       "count": {
         "available": "verfügbar",
-        "allReserved": "Alle reserviert"
+        "allReserved": "Alle reserviert",
+        "avoidItems": "{count, plural, one {# Eintrag} other {# Einträge}}"
       },
       "empty": {
         "want": "Noch keine Wünsche auf der Prioritätsliste.",
@@ -432,16 +461,12 @@
         "welcomeToo": "Auch willkommen",
         "unlimited": "Immer verfügbar",
         "remaining": "Verbleibend",
-        "pickedByYou": "deine Wahl"
+        "pickedByYou": "deine Wahl",
+        "avoidBadge": "Bitte vermeiden"
       },
       "sep": {
         "gold": "💛 Auch willkommen",
         "avoid": "⬇️ Weniger wichtig"
-      },
-      "sections": {
-        "avoid": {
-          "subtitle": "Dinge, auf die sie lieber verzichten"
-        }
       },
       "footer": {
         "brand": "Powered by SchenkMir 🎁",
@@ -478,7 +503,12 @@
         "justTaken": "Oh nein — jemand hat dieses Geschenk gerade reserviert. Wähle ein anderes?",
         "expired": "Dieses Ereignis ist bereits vorbei; die Geschenkliste ist geschlossen.",
         "offline": "Du scheinst offline zu sein. Zum Reservieren ist eine Verbindung nötig."
-      }
+      },
+      "invitation": {
+        "download": "Einladung herunterladen",
+        "unavailable": "Die Einladung ist gerade nicht verfügbar. Bitte versuche es später noch einmal."
+      },
+      "backToEvent": "Zurück zum Event"
     }
   },
   "eventTypes": {

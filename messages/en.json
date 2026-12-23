@@ -57,7 +57,9 @@
       "subheadline": "Create a wishlist, share it with your guests, everyone wins.",
       "cta": "Create your event — free",
       "note": "No registration for guests. No app install.",
-      "reserved": "Reserved"
+      "reserved": "Reserved",
+      "greeting": "Hi, {name}! 👋",
+      "greetingNoName": "Hi! 👋"
     },
     "howItWorks": {
       "title": "How it works",
@@ -195,9 +197,12 @@
     "deleteAccount": {
       "title": "Delete account?",
       "confirm": "Are you sure you want to permanently delete your account?",
-      "warning": "Your account and all your data will be permanently deleted. Every wishlist you created for an upcoming celebration will be closed and removed, so guests can no longer open it. This action cannot be undone.",
       "submit": "Delete account",
-      "successToast": "Your account has been deleted"
+      "successToast": "Your account has been deleted",
+      "consequencesTitle": "What will happen:",
+      "consequenceAccount": "Your account and all your data will be permanently deleted.",
+      "consequenceLists": "All your wish lists for upcoming celebrations will be closed and deleted, so guests will no longer be able to open them.",
+      "consequenceFinal": "This action cannot be undone."
     },
     "resetPassword": {
       "title": "Reset your password",
@@ -278,7 +283,6 @@
         "messageLabel": "Message to guests",
         "messagePlaceholder": "Dear guests, these are the gifts that would mean the most to us...",
         "imageLabel": "Background image (optional)",
-        "imageHint": "Drop an image here or click to upload",
         "imageErrorType": "Please choose a JPG, PNG or WebP image.",
         "imageErrorSize": "Image is too large (max 10 MB).",
         "imageRemove": "Remove image",
@@ -287,12 +291,24 @@
         "cropApply": "Use this crop",
         "dateErrorPast": "The date cannot be in the past",
         "presetsLabel": "Suggested covers",
-        "presetsOr": "or upload your own image",
         "presets": {
           "celebration": "Warm celebration",
           "blossom": "Soft blossom",
           "evening": "Elegant evening"
-        }
+        },
+        "invitationLabel": "Invitation (optional)",
+        "invitationHelp": "Guests will be able to download the invitation from the guest page.",
+        "invitationHint": "Click to add an invitation image",
+        "invitationReplace": "Replace invitation",
+        "invitationRemove": "Remove invitation",
+        "invitationLoadFailed": "The invitation cannot be shown.",
+        "imageHelp": "Pick one of the covers below or upload your own photo.",
+        "imageUpload": "Upload photo",
+        "imageChange": "Change",
+        "imagePreviewAlt": "Cover photo preview",
+        "imagePreviewCaption": "This is how guests will see the cover photo.",
+        "cropHint": "Drag and zoom the photo. The part inside the frame is exactly what guests will see at the top of the page.",
+        "invitationStored": "An invitation is attached."
       },
       "step2": {
         "title": "What would you like to receive? 🎁",
@@ -318,7 +334,8 @@
           "linkPlaceholder": "e.g. www.store.com/product",
           "linkError": "Enter a valid link (e.g. https://…)",
           "submit": "Add",
-          "editSubmit": "Save changes"
+          "editSubmit": "Save changes",
+          "categoryLabel": "Category"
         },
         "moveUp": "Move up",
         "moveDown": "Move down",
@@ -326,7 +343,9 @@
           "title": "Remove this gift?",
           "text": "It will be removed from your list and guests will no longer see it."
         },
-        "emptyHint": "Add at least one gift to continue."
+        "emptyHint": "Add at least one gift to continue.",
+        "categoryEmpty": "No gifts in this category yet.",
+        "editGift": "Edit gift"
       },
       "step3": {
         "title": "Review",
@@ -338,7 +357,9 @@
         "updateTitle": "Event updated!",
         "referral": "Know someone who'd enjoy this? Share GiftMe.",
         "update": "Update event",
-        "imageUploadFailed": "We couldn't upload your photo. You can try again from Edit."
+        "imageUploadFailed": "We couldn't upload your photo. You can try again from Edit.",
+        "invitationUploadFailed": "The invitation could not be saved. You can add it later by editing the event.",
+        "invitationAdded": "Added"
       }
     },
     "dashboard": {
@@ -398,12 +419,19 @@
         "title": "Gift status",
         "reserved": "Reserved",
         "guests": "Reservations",
-        "unlimited": "Unlimited",
         "reservationsTitle": "Guest reservations",
         "noReservations": "No reservations yet. Share the link with your guests!",
         "showAll": "Show all",
         "showLess": "Show less",
-        "anonymous": "Anonymous guest"
+        "anonymous": "Anonymous guest",
+        "ofTotal": "{reserved} of {total}",
+        "reservedCaption": "items, for gifts with a set quantity",
+        "guestsCaption": "in total, across all gifts",
+        "unlimitedBadge": "No limit",
+        "unlimitedCount": "Reserved {count, plural, one {# time} other {# times}}",
+        "unlimitedNone": "No reservations yet",
+        "limitedLabel": "Reserved: {reserved} of {total}",
+        "limitedFull": "All reserved ({total} of {total})"
       },
       "progress": {
         "reserved": "Gifts reserved"
@@ -419,7 +447,8 @@
       "welcome": "Pick a gift below — once you choose, the host knows and other guests won't see it as available.",
       "count": {
         "available": "available",
-        "allReserved": "All reserved"
+        "allReserved": "All reserved",
+        "avoidItems": "{count, plural, one {# item} other {# items}}"
       },
       "empty": {
         "want": "Nothing on the top wishlist yet.",
@@ -432,16 +461,12 @@
         "welcomeToo": "Welcome too",
         "unlimited": "Always available",
         "remaining": "Remaining",
-        "pickedByYou": "your pick"
+        "pickedByYou": "your pick",
+        "avoidBadge": "Please avoid"
       },
       "sep": {
         "gold": "💛 Also welcome",
         "avoid": "⬇️ Less important"
-      },
-      "sections": {
-        "avoid": {
-          "subtitle": "things they'd rather skip"
-        }
       },
       "footer": {
         "brand": "Powered by GiftMe 🎁",
@@ -478,7 +503,12 @@
         "justTaken": "Oh no — someone reserved this gift moments ago. Pick another one?",
         "expired": "This event has already passed; the gift list is closed.",
         "offline": "You appear to be offline. A connection is needed to reserve a gift."
-      }
+      },
+      "invitation": {
+        "download": "Download invitation",
+        "unavailable": "The invitation is not available right now. Please try again a bit later."
+      },
+      "backToEvent": "Back to event"
     }
   },
   "eventTypes": {
