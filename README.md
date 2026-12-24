@@ -22,6 +22,7 @@ cp .env.development.local.example .env.development.local
 | `NEXT_PUBLIC_API_URL` | Base URL of the backend API, e.g. `http://localhost:3002/api`. |
 | `NEXT_PUBLIC_USE_MOCKS` | Set to `true` to run the UI against in-memory mock data (no backend). Defaults to off. |
 | `NEXT_PUBLIC_TOLGEE_*` | Optional; see [Tolgee setup](#tolgee-setup). |
+| `CLOUDINARY_CLOUD_NAME`, `INVITATION_CLOUDINARY_CLOUD_NAME` | Cloud names behind the `/media` and `/pozivnica` rewrites, same values as the backend. Required on Vercel, the build fails without them. Not exposed to the browser. |
 
 ### 2. Install dependencies
 

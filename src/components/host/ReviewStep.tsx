@@ -5,7 +5,6 @@ import { useTolgee, useTranslate } from '@tolgee/react'
 import { Button } from '@/components/shared/Button'
 import { formatEventDate } from '@/lib/utils/formatDate'
 import { cn } from '@/lib/utils/cn'
-import { toMediaPath } from '@/lib/utils/cloudinaryUrl'
 import type { EventDetailsData } from './EventDetailsStep'
 import type { Gift, GiftCategory } from '@/types/gift'
 
@@ -62,7 +61,7 @@ export function ReviewStep({ details, gifts, isEditing, onEdit, onBack, onPublis
           // Local blob/data-URL preview; next/image cannot optimize these.
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={toMediaPath(details.backgroundImageUrl)}
+            src={details.backgroundImageUrl}
             alt=""
             className="aspect-[1200/630] w-full object-cover"
           />

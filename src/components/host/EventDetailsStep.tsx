@@ -10,7 +10,6 @@ import { ImageCropModal } from './ImageCropModal'
 import { ACCEPTED_IMAGE_TYPES, COVER_PRESETS, isCoverPreset, validateImageFile } from '@/lib/utils/imageUpload'
 import { todayIsoDate } from '@/lib/validations/eventSchema'
 import { cn } from '@/lib/utils/cn'
-import { toMediaPath } from '@/lib/utils/cloudinaryUrl'
 import type { EventType, EventGender } from '@/types/event'
 
 export interface EventDetailsData {
@@ -185,7 +184,7 @@ export function EventDetailsStep({
               <>
                 {/* Local blob/data-URL preview; next/image cannot optimize these. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={toMediaPath(value.backgroundImageUrl)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                <img src={value.backgroundImageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 <span className="absolute inset-x-0 bottom-0 bg-dark/70 py-1 text-xs font-semibold text-white sm:text-sm">
                   {t('host.create.step1.imageChange', 'Promeni')}
                 </span>
@@ -253,7 +252,7 @@ export function EventDetailsStep({
             <div className="aspect-[1200/630] w-full overflow-hidden rounded-xl border-2 border-gray-light bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={toMediaPath(value.backgroundImageUrl)}
+                src={value.backgroundImageUrl}
                 alt={t('host.create.step1.imagePreviewAlt', 'Pregled naslovne fotografije')}
                 className="h-full w-full object-cover"
               />
@@ -298,7 +297,7 @@ export function EventDetailsStep({
             // next/image cannot optimize blob or signed URLs.
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={toMediaPath(value.invitationPreviewUrl)}
+              src={value.invitationPreviewUrl}
               alt={t('host.create.step1.invitationLabel', 'Pozivnica (opciono)')}
               className="max-h-[480px] w-auto max-w-full rounded-lg object-contain"
               onError={() => {
