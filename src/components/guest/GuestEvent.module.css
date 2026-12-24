@@ -15,18 +15,17 @@
   background-position: center;
 }
 
-.heroOverlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  /* Dark rose scrim: contrast for the white hero text over both the
-     fallback gradient and host-uploaded cover photos. */
-  background: linear-gradient(
-    to top,
-    rgba(70, 15, 40, 0.5) 0%,
-    rgba(70, 15, 40, 0.12) 45%,
-    rgba(70, 15, 40, 0) 100%
-  );
+/* Shade behind the hero text, sized to the text so it holds on any cover. */
+@media (min-width: 768px) {
+  .heroContent {
+    background: linear-gradient(
+      to top,
+      rgba(70, 15, 40, 0.72) 0%,
+      rgba(70, 15, 40, 0.62) 55%,
+      rgba(70, 15, 40, 0.4) 82%,
+      rgba(70, 15, 40, 0) 100%
+    );
+  }
 }
 
 .heroEmoji {

@@ -8,7 +8,6 @@ import { Button } from '@/components/shared/Button'
 import { GiftLinkPreview } from '@/components/shared/GiftLinkPreview'
 import { useToast } from '@/components/shared/Toast'
 import { useCurrentUser } from '@/lib/auth/useCurrentUser'
-import { loadSession } from '@/lib/auth/session'
 import { withReturnTo } from '@/lib/auth/returnTo'
 import {
   EventApiError,
@@ -112,8 +111,7 @@ export function GuestEventClient({ slug }: Props) {
     setLoading(true)
     setErrorMessage(null)
 
-    const session = loadSession()
-    getEventById(slug, session?.accessToken)
+    getEventById(slug)
       .then((detail) => {
         if (cancelled) return
         setEvent(detail)
@@ -411,8 +409,6 @@ export function GuestEventClient({ slug }: Props) {
               aria-hidden="true"
               style={{ backgroundImage: `url(${coverUrl})` }}
             />
-            {/* Scrim only matters where the text sits over the image. */}
-            <div className={cn('hidden md:block', styles.heroOverlay)} aria-hidden="true" />
           </div>
           {/* Text sits below the image on small screens. */}
           <div
