@@ -9,8 +9,8 @@
       "delete": "Obriši",
       "copy": "Kopiraj link",
       "copied": "Kopirano!",
-      "publish": "Kreiraj event",
-      "createFirst": "Napravi prvi event",
+      "publish": "Napravi listu želja",
+      "createFirst": "Napravi prvu listu želja",
       "retry": "Pokušaj ponovo",
       "more": "Više"
     },
@@ -35,8 +35,8 @@
   },
   "nav": {
     "home": "Početna",
-    "create": "Novi event",
-    "dashboard": "Moji eventi",
+    "create": "Nova lista želja",
+    "dashboard": "Moje liste želja",
     "login": "Prijavi se",
     "logout": "Odjavi se",
     "deleteAccount": "Obriši nalog"
@@ -92,12 +92,12 @@
       },
       "item4": {
         "title": "Tvoj stil",
-        "desc": "Dodaj svoju sliku, tekst, i napravi event stranicu po svom ukusu."
+        "desc": "Dodaj svoju sliku, tekst, i napravi listu želja po svom ukusu."
       }
     },
     "mockup": {
       "title": "Kako to izgleda za tvoje goste",
-      "tagline": "Gost otvori link → vidi listu → izabere poklon → gotovo. Pod 30 sekundi.",
+      "tagline": "Gost otvori link → vidi listu → izabere poklon → gotovo. Za manje od 30 sekundi.",
       "eventName": "Svadba Marka i Ane",
       "gift1": "Sudo mašina",
       "gift2": "Čaše za vino"
@@ -116,7 +116,7 @@
       "button": "Započni odmah — besplatno"
     },
     "footer": {
-      "copyright": "PokloniMi © 2026",
+      "copyright": "© 2026 PokloniMi",
       "about": "O nama",
       "terms": "Uslovi",
       "privacy": "Privatnost",
@@ -159,7 +159,7 @@
       "nameTooShort": "Ime mora imati najmanje 2 karaktera",
       "passwordTooShort": "Lozinka mora imati najmanje 8 karaktera",
       "passwordMismatch": "Lozinke se ne poklapaju",
-      "passwordSameAsOld": "Izaberite drugu lozinku od trenutne",
+      "passwordSameAsOld": "Izaberite različitu lozinku od trenutne",
       "currentPasswordWrong": "Trenutna lozinka nije ispravna",
       "emailInUse": "Email je već u upotrebi",
       "reactivateWrongPassword": "Taj email pripada deaktiviranom nalogu, ali lozinka se ne poklapa.",
@@ -175,7 +175,7 @@
       "emailPlaceholder": "tvoj@email.com",
       "submit": "Pošalji link",
       "successTitle": "Proverite poštu",
-      "successDesc": "Ako nalog sa ovim email-om postoji, poslali smo link za resetovanje na:",
+      "successDesc": "Ako nalog sa ovim email-om postoji, poslali smo link za promenu lozinke na:",
       "backToLogin": "Nazad na prijavu",
       "tryAnotherEmail": "Pokušaj sa drugim email-om"
     },
@@ -277,7 +277,7 @@
           "house_warming": "Useljenje",
           "graduation": "Diplomiranje"
         },
-        "nameLabel": "Naziv eventa",
+        "nameLabel": "Naziv proslave",
         "namePlaceholder": "npr. Svadba Marka i Ane",
         "dateLabel": "Datum",
         "messageLabel": "Poruka gostima",
@@ -349,21 +349,21 @@
       },
       "step3": {
         "title": "Pregled",
-        "details": "Detalji eventa",
+        "details": "Detalji proslave",
         "giftsCount": "Pokloni",
-        "eventLink": "Link eventa",
-        "successTitle": "Event je kreiran!",
+        "eventLink": "Link do liste želja",
+        "successTitle": "Lista želja je kreirana!",
         "successDesc": "Podeli link sa gostima i gotovo.",
-        "updateTitle": "Event je ažuriran!",
-        "referral": "Poznaš nekoga kome bi ovo koristilo? Podeli PokloniMi.",
-        "update": "Ažuriraj event",
+        "updateTitle": "Lista je ažurirana!",
+        "referral": "Poznaješ nekoga kome bi ovo koristilo? Podeli PokloniMi.",
+        "update": "Ažuriraj listu",
         "imageUploadFailed": "Nismo uspeli da otpremimo fotografiju. Možete pokušati ponovo iz Izmeni.",
         "invitationUploadFailed": "Pozivnicu nije bilo moguće sačuvati. Možeš je dodati kasnije kroz izmenu događaja.",
         "invitationAdded": "Dodata"
       }
     },
     "dashboard": {
-      "title": "Moji eventi",
+      "title": "Moje liste želja",
       "stats": {
         "guests": "Broj gostiju",
         "reserved": "Rezervisanih poklona"
@@ -371,10 +371,10 @@
       "filters": {
         "all": "Svi",
         "active": "Aktivni",
-        "past": "Prošli"
+        "past": "Završeni"
       },
-      "emptyTitle": "Nemaš još eventa",
-      "emptyDesc": "Napravi prvi event za manje od 5 minuta.",
+      "emptyTitle": "Nemaš još listu želja",
+      "emptyDesc": "Napravi prvu listu želja za manje od 5 minuta.",
       "actions": {
         "view": "Pogledaj",
         "edit": "Izmeni",
@@ -389,19 +389,19 @@
       "deleteSuccess": "Događaj je obrisan"
     },
     "event": {
-      "saveSuccess": "Event je ažuriran",
+      "saveSuccess": "Lista želja je ažurirana",
       "notFound": {
-        "title": "Event nije pronađen",
-        "desc": "Nismo mogli da pronađemo taj event. Link je možda pogrešan ili je event uklonjen."
+        "title": "Lista želja nije pronađena",
+        "desc": "Nismo mogli da pronađemo listu želja. Link je možda pogrešan ili je događaj uklonjen."
       },
-      "notHostBanner": "Nisi domaćin ovog eventa, pa možeš samo da ga pregledaš.",
+      "notHostBanner": "Nisi domaćin ovog događaja, pa možeš samo da ga pregledaš.",
       "openView": "Otvori prikaz",
-      "editTitle": "Uredi event",
-      "viewTitle": "Detalji eventa",
+      "editTitle": "Uredi listu",
+      "viewTitle": "Detalji proslave",
       "hostedBy": "Organizuje",
       "editAction": "Uredi",
-      "typeLabel": "Tip eventa",
-      "nameLabel": "Naziv eventa",
+      "typeLabel": "Tip proslave",
+      "nameLabel": "Naziv liste želja",
       "namePlaceholder": "npr. Svadba Ane i Marka",
       "share": "Podeli",
       "giftsTitle": "Lista poklona",
@@ -439,8 +439,8 @@
     },
     "guest": {
       "private": {
-        "title": "Ovaj event još nije javan",
-        "hint": "Ako ste domaćin, prijavite se i otvorite event sa kontrolne table.",
+        "title": "Ova lista želja još nije javna",
+        "hint": "Ako ste domaćin, prijavite se i otvorite listu sa kontrolne table.",
         "home": "Nazad na početnu"
       },
       "heroMessage": "Lista sa pažljivo odabranim idejama — izaberi nešto što ti se čini prikladno.",
@@ -457,7 +457,7 @@
       "giftCard": {
         "cta": "Ja ću ovo doneti →",
         "reserved": "Već rezervisano",
-        "topWish": "Glavni želja",
+        "topWish": "Glavna želja",
         "welcomeToo": "Dobrodošlo i ovo",
         "unlimited": "Uvek dostupno",
         "remaining": "Preostalo",
@@ -508,7 +508,7 @@
         "download": "Preuzmi pozivnicu",
         "unavailable": "Pozivnica trenutno nije dostupna. Pokušaj ponovo malo kasnije."
       },
-      "backToEvent": "Nazad na event"
+      "backToEvent": "Nazad na listu želja"
     }
   },
   "eventTypes": {
