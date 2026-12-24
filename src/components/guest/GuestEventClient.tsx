@@ -27,6 +27,7 @@ import { isPastDate } from '@/lib/validations/eventSchema'
 import { trackEvent } from '@/lib/analytics/track'
 import { cn } from '@/lib/utils/cn'
 import { formatEventDate } from '@/lib/utils/formatDate'
+import { downloadAs, fileNamePart } from '@/lib/utils/downloadFile'
 import styles from './GuestEvent.module.css'
 
 type Section = 'want' | 'nice'
@@ -246,7 +247,12 @@ export function GuestEventClient({ slug }: Props) {
     try {
       const url = await resolveInvitationDownload(slug)
       trackEvent('invitation_downloaded')
-      window.location.assign(url)
+      const namePart = event ? fileNamePart(event.name) : ''
+      try {
+        await downloadAs(url, namePart ? `pozivnica-${namePart}` : 'pozivnica')
+      } catch {
+        window.location.assign(url)
+      }
     } catch {
       toast.error(t('host.guest.invitation.unavailable', 'Pozivnica trenutno nije dostupna. Pokušaj ponovo malo kasnije.'))
     } finally {

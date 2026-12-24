@@ -1,15 +1,6 @@
 {
   "headers": [
     {
-      "source": "/(media|pozivnica)/(.*)",
-      "headers": [
-        {
-          "key": "Server-Timing",
-          "value": "cdn"
-        }
-      ]
-    },
-    {
       "source": "/pozivnica/(.*)",
       "headers": [
         {
