@@ -1,0 +1,8 @@
+{
+  "headers": [
+    {
+      "source": "/pozivnica/(.*)",
+      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+    }
+  ]
+}
