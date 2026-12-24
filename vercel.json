@@ -1,8 +1,22 @@
 {
   "headers": [
     {
+      "source": "/(media|pozivnica)/(.*)",
+      "headers": [
+        {
+          "key": "Server-Timing",
+          "value": "cdn"
+        }
+      ]
+    },
+    {
       "source": "/pozivnica/(.*)",
-      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "0"
+        }
+      ]
     }
   ]
 }

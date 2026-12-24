@@ -36,14 +36,16 @@ export default async function Image({ params }: { params: { slug: string } }) {
 
   const isLocalCoverAsset = !!preset || !!event?.backgroundImageUrl?.startsWith('/covers/')
 
-  const photoUrl = event?.backgroundImageUrl && !isLocalCoverAsset
-    ? cloudinaryTransform(event.backgroundImageUrl, 'w_1200,h_630,c_fill,g_auto,q_auto,f_auto')
-    : null
-
   const requestHeaders = headers()
   const host = requestHeaders.get('host') ?? 'localhost:3000'
   const protocol = requestHeaders.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
   const origin = `${protocol}://${host}`
+
+  const transformed = event?.backgroundImageUrl && !isLocalCoverAsset
+    ? cloudinaryTransform(event.backgroundImageUrl, 'w_1200,h_630,c_fill,g_auto,q_auto,f_auto')
+    : null
+  // /media paths are relative, and this renders on the server.
+  const photoUrl = transformed?.startsWith('/') ? `${origin}${transformed}` : transformed
 
   const coverUrl =
     photoUrl ?? (preset ? svgDataUrl(PRESET_SVG[preset.id]) : `${origin}${FALLBACK_COVER_IMAGE_URL}`)
