@@ -27,6 +27,7 @@ import { isPastDate } from '@/lib/validations/eventSchema'
 import { trackEvent } from '@/lib/analytics/track'
 import { cn } from '@/lib/utils/cn'
 import { formatEventDate } from '@/lib/utils/formatDate'
+import { toMediaPath } from '@/lib/utils/cloudinaryUrl'
 import styles from './GuestEvent.module.css'
 
 type Section = 'want' | 'nice'
@@ -246,7 +247,7 @@ export function GuestEventClient({ slug }: Props) {
     try {
       const url = await resolveInvitationDownload(slug)
       trackEvent('invitation_downloaded')
-      window.location.assign(url)
+      window.location.assign(toMediaPath(url))
     } catch {
       toast.error(t('host.guest.invitation.unavailable', 'Pozivnica trenutno nije dostupna. Pokušaj ponovo malo kasnije.'))
     } finally {
@@ -387,7 +388,7 @@ export function GuestEventClient({ slug }: Props) {
     return renderExpiredCard()
   }
 
-  const coverUrl = event.backgroundImageUrl || FALLBACK_COVER_IMAGE_URL
+  const coverUrl = toMediaPath(event.backgroundImageUrl) || FALLBACK_COVER_IMAGE_URL
   const eventDateLabel = formatEventDate(event.date, lang, {
     weekday: 'long',
     day: 'numeric',
