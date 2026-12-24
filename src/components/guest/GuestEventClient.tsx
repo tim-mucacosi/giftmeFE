@@ -80,7 +80,7 @@ export function GuestEventClient({ slug }: Props) {
   const { t } = useTranslate()
   const lang = useTolgee(['language']).getLanguage()
   const toast = useToast()
-  const { user, ready } = useCurrentUser()
+  const { user } = useCurrentUser()
 
   const [event, setEvent] = useState<EventDetail | null>(null)
   const [loading, setLoading] = useState(true)
@@ -105,8 +105,11 @@ export function GuestEventClient({ slug }: Props) {
   const cardsRef = useRef<HTMLDivElement>(null)
   const observerRef = useRef<IntersectionObserver | null>(null)
 
+  // Read through a ref so a new `t` after translations load does not refetch.
+  const tRef = useRef(t)
+  tRef.current = t
+
   useEffect(() => {
-    if (!ready) return
     let cancelled = false
     setLoading(true)
     setErrorMessage(null)
@@ -126,16 +129,16 @@ export function GuestEventClient({ slug }: Props) {
         if (err instanceof EventApiError) {
           if (err.status === 403) {
             setErrorKind('private')
-            setErrorMessage(t('host.guest.private.hint'))
+            setErrorMessage(tRef.current('host.guest.private.hint'))
             return
           }
           if (err.status === 410) {
             setErrorKind('expired')
-            setErrorMessage(t('host.guest.errors.expired'))
+            setErrorMessage(tRef.current('host.guest.errors.expired'))
             return
           }
         }
-        const message = err instanceof Error ? err.message : t('common.errors.generic')
+        const message = err instanceof Error ? err.message : tRef.current('common.errors.generic')
         setErrorMessage(message)
         setErrorKind('generic')
       })
@@ -146,7 +149,7 @@ export function GuestEventClient({ slug }: Props) {
     return () => {
       cancelled = true
     }
-  }, [ready, slug, t])
+  }, [slug])
 
   useEffect(() => {
     if (!cardsRef.current) return
