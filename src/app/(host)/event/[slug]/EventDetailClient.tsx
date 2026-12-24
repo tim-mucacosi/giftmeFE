@@ -21,6 +21,7 @@ import { formatDateShort, formatEventDate } from '@/lib/utils/formatDate'
 import { trackEvent } from '@/lib/analytics/track'
 import { cn } from '@/lib/utils/cn'
 import { reservationStatus } from '@/lib/utils/giftAvailability'
+import { toMediaPath } from '@/lib/utils/cloudinaryUrl'
 
 interface Props {
   slug: string
@@ -167,7 +168,7 @@ export function EventDetailClient({ slug }: Props) {
             or the fallback illustration when the host never picked one. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={event.backgroundImageUrl || FALLBACK_COVER_IMAGE_URL}
+          src={toMediaPath(event.backgroundImageUrl) || FALLBACK_COVER_IMAGE_URL}
           alt=""
           className="aspect-[1200/630] w-full object-cover"
         />
